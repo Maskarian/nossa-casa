@@ -16,5 +16,5 @@ with sync_playwright() as p:
     c.route('**/*.wikimedia.org/**',lambda r:r.fulfill(path='/tmp/f.jpg',content_type='image/jpeg'))
     g.goto(U+'/#c='+C);g.wait_for_timeout(1300);g.select_option('#c-me','a');g.click('#fc .go');g.evaluate("location.hash='#plantas'");g.wait_for_timeout(500);print(g.inner_text('#jardim'));g.screenshot(path='/home/claude/t/g1.png')
     g.click('.ed >> text=Jiboia');g.wait_for_timeout(1500);g.screenshot(path='/home/claude/t/g2.png');print('foto',g.is_visible('#g-foto'),g.evaluate("document.querySelector('#g-foto').naturalWidth"));g.click('[data-f=fechar]')
-    src=g.evaluate("fetch('/app.js').then(r=>r.text())");i=src.index('function desenho(n){');j=src.index('let vistoN')
+    src=g.evaluate("fetch('/app.js').then(r=>r.text())");i=src.index('function desenho(n){');j=src.index('// a janela da descrição')
     q=b.new_page(viewport={'width':1300,'height':190});q.set_content('<body style="background:#c3c9ae;margin:0;display:flex"></body>');q.evaluate("(f)=>{const desenho=new Function(f+';return desenho')();document.body.innerHTML=[0,1,4,10,20,30,38,46,54,69].map(n=>`<div style='width:130px;text-align:center;font:14px sans-serif'><svg viewBox='0 0 120 140' width='125'>${desenho(n)}</svg>${n}</div>`).join('')}",src[i:j]);q.screenshot(path='/home/claude/t/g3.png')

@@ -108,7 +108,7 @@ function render(){tasks=tasks.map(rolar);
     $('ricon').innerHTML=r[2];$('rname').textContent=r[1];$('quick').hidden=P;$('novap').hidden=!P;$('jardim').hidden=!P||!plants.length;
     if(P){pintarJardim();const l=[...plants].sort((a,b)=>next(a)<next(b)?-1:1);
       $('rsub').textContent=l.length?plu(l.length,'planta','plantas'):'';$('filtro').hidden=true;
-      $('lista').innerHTML=l.length?`<h3>Regas agendadas</h3><ul class="list">${l.map(p=>{const n=next(p),d=days(n);return `<li><svg class="mini" viewBox="0 0 120 140" aria-hidden="true">${desenho((p.bom||0)*3)}</svg><button class="ed" data-k="p${esc(p.id)}" data-pl="${esc(p.id)}"><span>${esc(p.name)}</span><small>${d<0?`<span class="late">rega atrasada, era ${esc(when(n))}</span>`:'regar '+esc(when(n)+asH(p))}, ${esc(rn(p.room))}</small>${p.bom?`<small class="selo">${plu(p.bom,'rega no prazo','regas no prazo')}</small>`:''}</button><button class="${d<=0?'go':''}" data-k="w${esc(p.id)}" data-wt="${esc(p.id)}" aria-label="Reguei ${esc(p.name)}">Reguei</button></li>`}).join('')}</ul>`:`<p class="empty">${ready?'Cadastre as plantas com o intervalo de rega. O app avisa aqui quando chegar o dia.':esc(failed||'Abrindo a lista de vocês…')}</p>`;
+      $('lista').innerHTML=l.length?`<h3>Regas agendadas</h3><ul class="list">${l.map(p=>{const n=next(p),d=days(n);return `<li><svg class="mini" viewBox="${ehJiboia(p)?quadro((p.bom||0)*3):'0 0 120 140'}" aria-hidden="true">${(ehJiboia(p)?jiboia:desenho)((p.bom||0)*3)}</svg><button class="ed" data-k="p${esc(p.id)}" data-pl="${esc(p.id)}"><span>${esc(p.name)}</span><small>${d<0?`<span class="late">rega atrasada, era ${esc(when(n))}</span>`:'regar '+esc(when(n)+asH(p))}, ${esc(rn(p.room))}</small>${p.bom?`<small class="selo">${plu(p.bom,'rega no prazo','regas no prazo')}</small>`:''}</button><button class="${d<=0?'go':''}" data-k="w${esc(p.id)}" data-wt="${esc(p.id)}" aria-label="Reguei ${esc(p.name)}">Reguei</button></li>`}).join('')}</ul>`:`<p class="empty">${ready?'Cadastre as plantas com o intervalo de rega. O app avisa aqui quando chegar o dia.':esc(failed||'Abrindo a lista de vocês…')}</p>`;
     }else{
       const f=$('filtro').value,room=tasks.filter(t=>t.room===view),l=room.filter(t=>!f||t.who===f||t.who==='ab').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.created-b.created);
       const o=l.filter(agora),pr=l.filter(futura),rs=l.filter(resting),dn=l.filter(t=>t.done).sort((a,b)=>b.lastDone-a.lastDone);
@@ -160,7 +160,26 @@ $('fe').onsubmit=e=>{e.preventDefault();const title=$('e-title').value.trim();if
   put('events',{...(events.find(x=>x.id===edit)||{id:uid(),created:Date.now(),by:me}),title,date:$('e-date').value,time:$('e-time').value,who:$('e-who').value,lem:Number($('e-lem').value),rep:$('e-rep').value,note:$('e-note').value.trim()},'Compromisso salvo.');
   dia=$('e-date').value;mes=dia.slice(0,7);$('de').close();render()};
 // ---------- a planta do casal, que cresce a cada rega no prazo ----------
-const FASES=[[0,'Semente'],[1,'Brotinho'],[4,'Mudinha'],[10,'Planta jovem'],[20,'Planta cheia'],[35,'Com botões'],[50,'Florida']],CICLO=70;
+const FASES=[[0,'Semente'],[1,'Brotinho','nascer o brotinho'],[4,'Mudinha de jiboia','virar mudinha'],[10,'Jiboia jovem','virar jiboia jovem'],[20,'Jiboia cheia','ficar cheia'],[35,'Jiboia pendente','os ramos descerem pelo vaso'],[50,'Cascata dourada','virar uma cascata dourada']],CICLO=70;
+// a jiboia-dourada: primeiro as folhas de cima, depois os ramos que descem do vaso. Cada rega muda alguma coisa
+const TUFO=[[1,-34,11,.36],[1,30,13,.4],[3,-4,18,.4],[4,-62,13,.42],[6,60,14,.44],[8,-24,23,.46],[9,22,25,.46],[11,-82,12,.42],[12,80,13,.42],[14,0,30,.48],[15,-48,22,.48],[17,46,23,.48],[19,-12,14,.44],[21,14,12,.42]];
+// ramos: quando nasce, lado, largura do arco, comprimento, balanço. A direção vira aos poucos, como um galho mole
+const RAMOS=[[10,1,30,96,.4],[14,-1,28,88,2.1],[20,1,18,84,3.6],[25,-1,17,94,5],[31,1,10,66,1.2],[36,-1,9,74,2.9]];
+const suave=l=>l.reduce((d,p,i)=>{if(!i)return'M'+p.map(v=>v.toFixed(1)).join(' ');const a=l[i-2]||l[i-1],b=l[i-1],c=l[i+1]||p,f=(q,r,k)=>(q+r*k/6).toFixed(1);return d+`C${f(b[0],p[0]-a[0],1)} ${f(b[1],p[1]-a[1],1)} ${f(p[0],b[0]-c[0],1)} ${f(p[1],b[1]-c[1],1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`},'');
+function ramo(lado,arco,L,bal){const l=[[60+lado*3,58]];let x=60+lado*3,y=58;for(let t=1;t<=L;t++){const cai=1-Math.exp(-Math.pow(t/arco,1.6)),ponta=Math.max(0,1-(L-t)/12),a=(38-126*cai+24*Math.sin(t/8.5+bal)*Math.min(1,t/22)+38*ponta*ponta)*Math.PI/180;x+=lado*Math.cos(a);y=Math.min(131,y-Math.sin(a));l.push([x,y])}return l}
+function jiboia(n,chao=true){
+  n=Math.min(n,CICLO);const uso=(k,x,y,a,s)=>`<use href="#jb${k}" x="-18" y="-8" width="36" height="44" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})rotate(${a.toFixed(0)})scale(${s.toFixed(2)})"/>`;
+  const idade=(d,i)=>d<3?0:d<8?1:(i*7+3)%40<n-48?4:i%2?3:2,talo=(d,l,c='#7c9a3c')=>`<path d="${d}" stroke="${c}" stroke-width="${l}" fill="none" stroke-linecap="round"/>`;
+  const banco='<ellipse cx="60" cy="136" rx="32" ry="3.5" fill="#0002"/><path d="M42 92 36 135M78 92 84 135" stroke="#7a4f2d" stroke-width="4.5" stroke-linecap="round"/><path d="M40 113H80" stroke="#94683f" stroke-width="3"/><rect x="33" y="88" width="54" height="6" rx="2.5" fill="#a5754a"/><path d="M33 92H87" stroke="#0002"/>';
+  const vaso='<path d="M41 62H79L74 88H46Z" fill="#c46f43"/><path d="M66 62H79L74 88H67Z" fill="#0002"/><rect x="38" y="57" width="44" height="8" rx="2.5" fill="#d07d50"/>',terra='<ellipse cx="60" cy="58" rx="19" ry="3" fill="#5a3a20"/>';
+  if(n<1)return (chao?banco:'')+vaso+terra+'<ellipse cx="60" cy="55.5" rx="4.6" ry="3.4" fill="#d8b98a"/><path d="M57.5 54.5q2.5-1.6 5 0" stroke="#94683f" fill="none"/>';
+  let tras='',folhas='',frente='';
+  TUFO.forEach(([ini,ang,alt,tam],i)=>{if(n<ini)return;const d=n-ini,g=Math.min(1,.5+d*.09),r=ang*Math.PI/180,x=60+Math.sin(r)*alt*g*1.25,y=57-Math.cos(r)*alt*g;tras+=talo(`M60 58C${(60+(x-60)*.1).toFixed(1)} ${(58-(58-y)*.6).toFixed(1)} ${(60+(x-60)*.55).toFixed(1)} ${(y-2).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`,1.2);folhas+=uso(idade(d,i),x,y,ang*1.3+180,tam*g)});
+  RAMOS.forEach(([ini,lado,arco,max,bal],k)=>{if(n<ini)return;const L=Math.min(chao?max:arco+16,8+(n-ini)*2.6),l=ramo(lado,arco,L,bal);
+    let f='';for(let j=0,t=13;t<=L-3;j++,t+=8){const d=(L-t)/2.6,[x,y]=l[Math.round(t)],v=j%2?1:-1,px=x-v*2.6,py=y+2.4;f=talo(`M${x.toFixed(1)} ${y.toFixed(1)}Q${(x-v*2.4).toFixed(1)} ${(y-.4).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}`,.9)+uso(idade(d,j+k*9),px,py,v*(34+7*Math.sin(j*2.3+k)),Math.min(.43,.2+d*.028))+f}
+    const [x,y]=l[l.length-1];frente+=`<g class="ramo" style="animation-delay:-${(k*1.7).toFixed(1)}s">`+talo(suave(l.filter((_,i)=>i%5===0||i===l.length-1)),1.4)+f+uso(0,x,y,lado*-26,.24)+'</g>'});
+  return (chao?banco:'')+tras+vaso+terra+folhas+frente}
+const planta=n=>n<10?'22 26 76 64':'0 0 120 90',quadro=n=>n<10?'30 22 60 70':n<20?'15 6 90 105':'0 0 120 140',ehJiboia=p=>/jiboia|epipremnum|pothos/.test(semAcento(p.name));
 function desenho(n){
   const vaso='<ellipse cx="60" cy="136" rx="34" ry="4" fill="#0002"/><path d="M34 106H86L80 136H40Z" fill="#c46f43"/><path d="M68 106H86L80 136H70Z" fill="#0002"/><rect x="30" y="99" width="60" height="10" rx="3" fill="#d07d50"/><ellipse cx="60" cy="100" rx="26" ry="4" fill="#5a3a20"/>';
   if(n<1)return vaso+'<ellipse cx="60" cy="97" rx="6" ry="4.5" fill="#d8b98a"/><path d="M57 95.5q3-2 6 0" stroke="#94683f" fill="none"/>';
@@ -173,13 +192,45 @@ function desenho(n){
   for(let i=0;i<b;i++){const[t,dx,dy]=galhos[i],[x,y]=P(t),X=x+dx,Y=y+dy;f+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${(x+dx*.6).toFixed(1)} ${y.toFixed(1)} ${X.toFixed(1)} ${Y.toFixed(1)}" stroke="#5c7f4b" stroke-width="2" fill="none"/>`;
     flor+=i<fl?`<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)})">${[0,72,144,216,288].map(a=>`<ellipse cy="-6" rx="4.2" ry="6" transform="rotate(${a})" fill="${i%2?'#e9a13b':'#d9624a'}"/>`).join('')}<circle r="3.4" fill="#f6d58a"/></g>`:`<ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="3.6" ry="5" fill="#d9624a"/>`}
   return `<path d="M60 100Q${pt(.35)} ${pt(.6)}T${pt(1)}" stroke="#5c7f4b" stroke-width="${(2.2+Math.min(2.4,n/18)).toFixed(1)}" fill="none" stroke-linecap="round"/>${f}${flor}${vaso}`}
+// a janela da descrição: a jiboia sai do vaso e se enrola na moldura, ora na frente, ora atrás. As folhas nunca chegam ao texto
+const vista=cel=>`<svg class="vista" viewBox="${cel?'0 0 320 46':'0 0 120 200'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><rect width="320" height="200" fill="url(#ceu)"/>${cel?'<circle cx="236" cy="17" r="8" fill="#f6d58a"/><path d="M0 34Q60 14 120 28T230 24T320 26V46H0Z" fill="var(--hill)"/><path d="M0 40Q80 28 170 38T320 34V46H0Z" fill="#6b8c5d"/>':'<circle cx="80" cy="92" r="14" fill="#f6d58a"/><path d="M0 142Q30 112 66 132T120 122V200H0Z" fill="var(--hill)"/><path d="M0 170Q40 148 78 164T120 156V200H0Z" fill="#6b8c5d"/>'}</svg>`;
+function contorno(x,y,w,h,r){const l=[],passo=2,reta=(x1,y1,x2,y2,nx,ny)=>{const c=Math.hypot(x2-x1,y2-y1);for(let t=0;t<c;t+=passo)l.push([x1+(x2-x1)*t/c,y1+(y2-y1)*t/c,nx,ny])},canto=(cx,cy,de)=>{for(let t=0;t<r*Math.PI/2;t+=passo){const a=de+t/r;l.push([cx+r*Math.cos(a),cy+r*Math.sin(a),Math.cos(a),Math.sin(a)])}},P=Math.PI;
+  reta(x+r,y,x+w-r,y,0,-1);canto(x+w-r,y+r,-P/2);reta(x+w,y+r,x+w,y+h-r,1,0);canto(x+w-r,y+h-r,0);reta(x+w-r,y+h,x+r,y+h,0,1);canto(x+r,y+h-r,P/2);reta(x,y+h-r,x,y+r,-1,0);canto(x+r,y+r,P);return l}
+let heraD='',plantaH='';
+function hera(){
+  const s=$('jardim'),o=$('hera'),j=s.querySelector('.jan'),v=s.querySelector('.pl');if(!j||!s.clientWidth)return;
+  const n=(jardim.n||0)%CICLO,R=s.getBoundingClientRect(),a=j.getBoundingClientRect(),b=v.getBoundingClientRect(),cel=innerWidth<=700,e=cel?9:12,tam=cel?.44:.56,onda=cel?46:58,A=e/2+(cel?3:4),x=a.left-R.left+e/2,y=a.top-R.top+e/2,w=a.width-e,h=a.height-e,f=v=>v.toFixed(1);
+  const vidro=s.querySelector('.vista'),q=vidro.clientWidth&&vidro.getBoundingClientRect();
+  let moldura=`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="3" fill="none" stroke="#8a5a34" stroke-width="${e}"/><rect x="${f(x-e/2+1.5)}" y="${f(y-e/2+1.5)}" width="${f(w+e-3)}" height="${f(h+e-3)}" rx="3" fill="none" stroke="#a5754a" stroke-width="3"/><rect x="${f(x-e)}" y="${f(y+h+e/2-2)}" width="${f(w+2*e)}" height="${cel?8:10}" rx="3" fill="#a5754a"/><path d="M${f(x-e+2)} ${f(y+h+e/2+(cel?5:7))}h${f(w+2*e-4)}" stroke="#0002" stroke-width="2"/>`;
+  if(q)moldura+=cel?`<path d="M${f(x)} ${f(q.bottom-R.top+3)}h${f(w)}" stroke="#8a5a34" stroke-width="6"/><path d="M${f(x+w/2)} ${f(y)}V${f(q.bottom-R.top)}" stroke="#8a5a34" stroke-width="5"/>`:`<path d="M${f(q.left-R.left-4)} ${f(y)}v${f(h)}" stroke="#8a5a34" stroke-width="8"/>`;
+  const c=contorno(x,y,w,h,cel?12:16),N=c.length,perto=(px,py)=>c.reduce((m,p,i)=>Math.hypot(p[0]-px,p[1]-py)<Math.hypot(c[m][0]-px,c[m][1]-py)?i:m,0),vx=b.left-R.left,vy=b.top-R.top;
+  // sai da terra, passa por cima da borda e chega à moldura já na direção em que vai seguir. No celular, o vaso fica em cima da janela
+  const[qx,qy,qw]=(cel?planta(n):quadro(n)).split(' ').map(Number),esc1=b.width/qw,vaso=(px,py)=>[vx+(px-qx)*esc1,vy+(py-qy)*esc1],[ax,ay]=vaso(68,58),[bx0,by0]=vaso(cel?52:64,58),fy=y+h*.56,gy=y+h*.7;
+  const saidas=cel?[[ax,ay,ax+17*esc1,ay-6,x+w*.5+30*esc1,y,1,3],[bx0,by0,bx0-17*esc1,by0-6,x+w*.5-30*esc1,y,-1,9]]:[[ax,ay,x-10,Math.max(ay,fy)+44,x,fy,1,3],[bx0,by0,x-14,gy-26,x,gy,-1,20]];
+  let atras='',frente='',folhas='';
+  for(const[sx,sy,px,py,fx,fy,dir,ini]of saidas){if(n<ini)continue;const i0=perto(fx,fy),D=Math.hypot(fx-sx,fy-sy),pts=[];
+    for(let t=0;t<D;t+=2){const k=t/D,m=1-k;pts.push([m*m*sx+2*m*k*px+k*k*fx,m*m*sy+2*m*k*py+k*k*fy,0,-1,0])}
+    const chega=pts.length,volta=Math.floor(N*(cel?.5:dir>0?.56:.42))-(cel?18:6);for(let i=0;i<volta;i++)pts.push([...c[(i0+dir*i+N*2)%N],1]);
+    const L=Math.min(pts.length-1,Math.floor(pts.length*Math.pow((n-ini+1)/(66-ini),.9))),fase=i=>(i-chega)*2*2*Math.PI/onda,no=i=>{const[px,py,nx,ny,q]=pts[i],d=q?A*Math.sin(fase(i))*Math.min(1,(i-chega)/12):0;return[px+nx*d,py+ny*d]};
+    const trecho=(l,at)=>{const d=`<path d="${suave(l)}" stroke="#7c9a3c" stroke-width="${cel?2.2:2.8}" fill="none" stroke-linecap="round"/>`;at?atras+=d:frente+=d};
+    let l=[],at=false;for(let i=0;i<=L;i++){const z=pts[i][4]?Math.cos(fase(i))<0:false;if(z!==at&&l.length){l.push(no(i));trecho(l,at);l=[];at=z}if(i%4===0||i===L||!l.length)l.push(no(i))}if(l.length>1)trecho(l,at);
+    // na moldura, as folhas saem dos pontos em que o ramo está mais para fora ou mais para dentro
+    const lugares=[];for(let i=cel?6:10;i<chega-9;i+=cel?11:16)lugares.push(i);for(let i=chega+onda/8,k=0;i<L-2;i+=onda/4,k++){lugares.push(Math.round(i));if((L-i)*2>90+(k*53)%170)lugares.push(Math.round(i+onda/8)+.5)}  // nas partes mais antigas, mais folhas
+    lugares.forEach((u,k)=>{const i=Math.floor(u),extra=u>i;if(i>=L-2)return;const[,,nx,ny,q]=pts[i],[X,Y]=no(i),lado=extra?(k%3?.45:-.2):q?Math.sign(Math.sin(fase(i))):k%2?1:-1,z=extra?(k%2?.9:-.9):k%4<2?.45:-.35;
+      let dx=q?nx*lado*.9-ny*dir*z:lado*.7,dy=q?ny*lado*.9+nx*dir*z+.55:1;const m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;const d=L-i,idade=d<14?0:d<34?1:(k*7+dir*3+43)%40<n-48?4:k%2?3:2,bx=X+dx*4,by=Y+dy*4;
+      folhas+=`<path d="M${f(X)} ${f(Y)}L${f(bx)} ${f(by)}" stroke="#7c9a3c" stroke-width="1.6"/><use href="#jb${idade}" x="-18" y="-8" width="36" height="44" transform="translate(${f(bx)} ${f(by)})rotate(${(Math.atan2(-dx,dy)*180/Math.PI).toFixed(0)})scale(${(tam*Math.min(extra?.8:1,.42+d/70)).toFixed(2)})"/>`});
+    const[X,Y]=no(L),[X0,Y0]=no(Math.max(0,L-4));folhas+=`<use href="#jb0" x="-18" y="-8" width="36" height="44" transform="translate(${f(X)} ${f(Y)})rotate(${(Math.atan2(-(X-X0),Y-Y0)*180/Math.PI).toFixed(0)})scale(${(tam*.5).toFixed(2)})"/>`}
+  const d=atras+moldura+frente+folhas;o.setAttribute('viewBox',`0 0 ${f(R.width)} ${f(R.height)}`);if(heraD!==d)o.innerHTML=heraD=d}
+new ResizeObserver(()=>hera()).observe($('jardim'));
 let vistoN=null;
 function pintarJardim(){
   const n=jardim.n||0,c=Math.floor(n/CICLO),r=n%CICLO,i=FASES.reduce((m,f,k)=>r>=f[0]?k:m,0),prox=FASES[i+1]?.[0]??CICLO,ini=FASES[i][0],cresceu=vistoN!==null&&n>vistoN;vistoN=n;
   const quem=[['a',jardim.a],['b',jardim.b]].filter(x=>x[1]).map(([w,q])=>esc(nm(w))+' '+Number(q)).join(', ');
-  $('jardim').innerHTML=`<svg viewBox="0 0 120 140" class="${cresceu?'cresceu':''}" role="img" aria-label="Planta do casal: ${FASES[i][1]}">${desenho(r)}</svg><div><h3>${FASES[i][1]}</h3><p>${n?plu(n,'rega no prazo','regas no prazo')+(quem?' ('+quem+')':''):'A planta de vocês cresce a cada rega feita no prazo.'}</p>
+  const cel=innerWidth<=700,html=`<div class="pl"><svg viewBox="${cel?planta(r):quadro(r)}" class="${cresceu?'cresceu':''}" role="img" aria-label="Planta do casal: ${FASES[i][1]}">${jiboia(r,!cel)}</svg></div><div class="jan"><div class="txt"><h3>${FASES[i][1]}</h3><p>${n?plu(n,'rega no prazo','regas no prazo')+(quem?' ('+quem+')':''):'A jiboia-dourada de vocês cresce a cada rega feita no prazo.'}</p>
   <div class="barra" role="progressbar" aria-valuemin="${ini}" aria-valuemax="${prox}" aria-valuenow="${r}" aria-label="Progresso até a próxima fase"><i style="width:${Math.max(4,(r-ini)/(prox-ini)*100).toFixed(0)}%"></i></div>
-  <p>${prox-r===1?'Falta 1 rega':'Faltam '+(prox-r)+' regas'} para ${FASES[i+1]?(i>3?'ficar '+FASES[i+1][1].toLowerCase():'virar '+FASES[i+1][1].toLowerCase()):'completar e começar outra'}.${c?' '+plu(c,'planta completa','plantas completas')+' até agora.':''}</p></div>`}
+  <p>${prox-r===1?'Falta 1 rega':'Faltam '+(prox-r)+' regas'} para ${FASES[i+1]?.[2]||'completar e começar outra'}.${c?' '+plu(c,'planta completa','plantas completas')+' até agora.':''}</p></div>${vista(cel)}</div>`,s=$('jardim');
+  if(plantaH!==html){s.querySelectorAll('.pl,.jan').forEach(e=>e.remove());s.insertAdjacentHTML('afterbegin',html);plantaH=html}hera()}
+addEventListener('resize',()=>view==='plantas'&&pintarJardim());
 
 // ---------- informações da planta ----------
 let mexeu=false,vendo='',buscandoId='',erroFicha='';const tentou=new Set();

@@ -1,7 +1,7 @@
 import subprocess,time,json,re,os,shutil,threading,zipfile,io,hashlib,http.server,functools,email,sys
 from playwright.sync_api import sync_playwright
 R='/tmp/u';shutil.rmtree(R,ignore_errors=True);os.makedirs(R+'/feed')
-app='/home/claude/nv/app'; noar=lambda n:open(R+'/noar','w').write(str(n))
+app=os.environ.get('APP','/home/claude/nv/app'); noar=lambda n:open(R+'/noar','w').write(str(n))
 def pacote(v,serv,muda=None,extra=None,**k):
     arq={n:open(f'{app}/{n}','rb').read() for n in os.listdir(app) if n!='main.py' and os.path.isfile(f'{app}/{n}')}
     V=json.loads(arq['versao.json']);V.update(versao=v,servidor=serv,novidades=['Novidade da '+v,'<b>texto</b> puro']);arq['versao.json']=json.dumps(V).encode();arq['worker.js']=re.sub(rb'const SERVIDOR = \d+',b'const SERVIDOR = %d'%serv,arq['worker.js']);arq.update(muda or {})

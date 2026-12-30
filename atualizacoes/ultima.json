@@ -1,13 +1,14 @@
 {
- "versao": "2.7",
+ "versao": "2.8",
  "programa": "2.7",
  "minimo": "2.7",
- "servidor": 8,
- "arquivo": "nossa-casa-2.7.zip",
- "tamanho": 472235,
- "sha256": "11400863ec15689f3d1bc83e6cb29e37cde40ee473c303a5246849aa36740d22",
+ "servidor": 9,
+ "arquivo": "nossa-casa-2.8.zip",
+ "tamanho": 477165,
+ "sha256": "9372e3aa24d18620d28bc3a437cc22bb647ec9d5cce91cc655ddf642214f6af1",
  "novidades": [
-  "O app agora se atualiza pela internet, sem baixar outro instalador.",
-  "Se uma versão nova falhar neste computador, ele volta sozinho para a anterior."
+  "A planta do casal agora cresce como uma jiboia-dourada, com ramos soltos que balançam de leve.",
+  "A descrição ganhou uma janela, e a jiboia vai se enrolando na moldura a cada rega no prazo.",
+  "As miniaturas das plantas chamadas Jiboia também crescem como jiboia."
  ]
 }
