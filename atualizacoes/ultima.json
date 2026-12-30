@@ -1,14 +1,15 @@
 {
- "versao": "2.9",
+ "versao": "3.0",
  "programa": "2.7",
  "minimo": "2.7",
- "servidor": 10,
- "arquivo": "nossa-casa-2.9.zip",
- "tamanho": 483640,
- "sha256": "89546d863f1b41262c2c80ba4ae4ab386ca85c0425cdbaa6b83b836887f0fc3b",
+ "servidor": 11,
+ "arquivo": "nossa-casa-3.0.zip",
+ "tamanho": 492481,
+ "sha256": "e259128b4bb9160dafeb2b144ca4326e37348d1209c969383e196b955b110cf7",
  "novidades": [
-  "As carinhas agora são desenhos de vocês dois, no estilo do app.",
-  "Nova aba Casal, ao lado das carinhas: façam desejos sem data, como massagem, banho juntos ou tempo ao ar livre. O outro recebe o aviso.",
-  "No canto da aba Casal, o botão individual guarda os cuidados pessoais de cada um. Só você vê os seus, e os lembretes aparecem na tela ao abrir o app."
+  "Nova aba Saúde, com os botões Exercícios, Remédios e Água, e vocês dois separados.",
+  "Os avisos chegam na hora do remédio, do exercício e da água. Se o remédio não for marcado, o aviso repete uma vez depois de 15 minutos.",
+  "No topo de Exercícios fica a parte Juntos. Todo exercício mostra os dias feitos, as semanas seguidas e a evolução até a meta.",
+  "Vocês podem colocar remédio e água para si, para o outro ou para os dois."
  ]
 }

@@ -1,10 +1,11 @@
 {
-  "versao": "2.9",
-  "servidor": 10,
+  "versao": "3.0",
+  "servidor": 11,
   "minimo": "2.7",
   "novidades": [
-    "As carinhas agora são desenhos de vocês dois, no estilo do app.",
-    "Nova aba Casal, ao lado das carinhas: façam desejos sem data, como massagem, banho juntos ou tempo ao ar livre. O outro recebe o aviso.",
-    "No canto da aba Casal, o botão individual guarda os cuidados pessoais de cada um. Só você vê os seus, e os lembretes aparecem na tela ao abrir o app."
+    "Nova aba Saúde, com os botões Exercícios, Remédios e Água, e vocês dois separados.",
+    "Os avisos chegam na hora do remédio, do exercício e da água. Se o remédio não for marcado, o aviso repete uma vez depois de 15 minutos.",
+    "No topo de Exercícios fica a parte Juntos. Todo exercício mostra os dias feitos, as semanas seguidas e a evolução até a meta.",
+    "Vocês podem colocar remédio e água para si, para o outro ou para os dois."
   ]
 }

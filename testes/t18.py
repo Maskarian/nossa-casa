@@ -11,7 +11,7 @@ with sync_playwright() as p:
         return c,g
     # nomes salvos na ordem contrária: a=Carol, b=Guilherme
     ca,a=ap(1100,860,'b','Carol','Guilherme');cb,z=ap(390,844,'a')
-    print('ordem',a.inner_text('#gente').split());assert a.inner_text('#gente').split()==['Guilherme','Carol','Casal']
+    print('ordem',a.inner_text('#gente').split());assert a.inner_text('#gente').split()==['Guilherme','Carol','Casal','Saúde']
     flor=lambda g,i:'#a98658' in g.locator('#gente a').nth(i).inner_html();assert not flor(a,0) and flor(a,1)
     for g,w,n in((a,'b','gui'),(z,'a','carol')): post('avisos',{'sub':{'endpoint':'https://fcm.googleapis.com/fcm/send/'+n,'keys':K},'dev':json.loads(g.evaluate('localStorage.dev')),'who':w})
     a.evaluate("location.hash='#sala'");a.wait_for_timeout(200);a.fill('#q','Varrer a sala');a.press('#q','Enter');a.wait_for_timeout(500);aux()

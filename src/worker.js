@@ -48,7 +48,12 @@ const CAMPOS = {
   // desejos do casal, sem data; e os cuidados pessoais, que só chegam aos aparelhos do dono
   desejos: {title: curto(80), tipo: s => s === "juntos" || s === "faz", faz: s => s === "" || quem(s), note: curto(160), disc: b => typeof b === "boolean", by: quem, created: num, resp: s => ["", "sim", "depois"].includes(s), done: b => typeof b === "boolean", doneT: num},
   cuidados: {title: curto(80), dono: quem, rep: num, sem: s => /^[0-6]{0,7}$/.test(s), due: s => s === "" || data(s), done: b => typeof b === "boolean", lastDone: num, created: num},
+  // saúde: remédios, exercícios e água, vistos pelos dois. "who" é de quem é (ab: exercício em conjunto); "dia", "feitas" e "n" são o que já foi feito naquele dia
+  saude: {title: curto(80), who: s => s === "ab" || s === "a" || s === "b", tipo: s => ["remedio", "exercicio", "agua"].includes(s), note: curto(160), horas: s => curto(200)(s) && /^\d\d:\d\d(,\d\d:\d\d)*$/.test(s) && s.split(",").every(h => h && hora(h)), rep: n => [1, 2, 7].includes(n), sem: s => /^[0-6]{0,7}$/.test(s), ini: data, fim: s => s === "" || data(s), aviso: b => typeof b === "boolean", dnv: b => typeof b === "boolean", disc: b => typeof b === "boolean",
+    dia: s => s === "" || data(s), feitas: curto(200), n: n => Number.isInteger(n) && n >= 0 && n <= 99, meta: n => Number.isInteger(n) && n >= 1 && n <= 30, ate: hora, cada: num, created: num, by: quem,
+    med: n => num(n) && n >= 0 && n <= 9999, base: n => num(n) && n >= 0 && n <= 9999, alvo: n => num(n) && n >= 0 && n <= 9999, un: s => ["", "min", "km", "kg", "rep"].includes(s), hist: s => /^(\d{4}-\d\d-\d\d(,\d{4}-\d\d-\d\d){0,59})?$/.test(s), total: n => Number.isInteger(n) && n >= 0},
   config: {a: curto(30), b: curto(30)}};
+const PESSOAL = /^cuidados(\/|$)/;  // o que só o dono vê e muda
 const SERVIDOR = __SERVIDOR__;  // sobe quando o programa do computador precisa de algo novo daqui
 const COMODOS = {cozinha: "Cozinha", sala: "Sala", "quarto-casal": "Quarto casal", "quarto-escritorio": "Quarto escritório", banheiro: "Banheiro", geral: "Agenda"};
 // só os serviços de notificação dos navegadores; nunca um endereço qualquer
@@ -86,7 +91,36 @@ function todaSemana(ds) {
   const l = [..."1234560"].filter(d => ds.includes(d));
   return l.length === 7 ? "todos os dias" : l.join("") === "12345" ? "de segunda a sexta" : (l[0] === "0" || l[0] === "6" ? "todo " : "toda ") + l.map(d => DIAS[d]).join(", ").replace(/, ([^,]*)$/, " e $1");
 }
+// ---------- saúde ----------
+const DENOVO = 15;  // minutos até perguntar de novo por um remédio que não foi marcado
+const saudeNoDia = (x, s) => s >= x.ini && (!x.fim || s <= x.fim) && (x.rep === 7 ? noDia(x.sem || "", s) : !((Date.parse(s) - Date.parse(x.ini)) / DIA % (x.rep || 1)));
+const saudeFeita = (x, dia, h) => x.dia === dia && (x.tipo === "agua" ? (x.n || 0) >= x.meta : (x.feitas || "").split(",").includes(h));
+function proximaSaude(x, depois) {  // tudo o que toca no mesmo instante vem junto em "l"
+  if (!x.aviso || !x.horas) return null;
+  let r = null, dia = diaDe(depois - DENOVO * 6e4);
+  if (x.ini > dia) dia = x.ini;
+  for (let i = 0; i < 9; i++, dia = somaDias(dia, 1)) {
+    const tinha = !!r;
+    if (saudeNoDia(x, dia)) for (const h of x.horas.split(",")) for (const e of x.dnv ? [0, DENOVO] : [0]) {
+      const t = instante(dia, h) + e * 6e4;
+      if (t <= depois || (r && t > r.t)) continue;
+      if (!r || t < r.t) r = {t, l: []};
+      r.l.push({dia, h, e});
+    }
+    if (tinha) break;  // o "de novo" das 23:50 cai no dia seguinte: por isso olha um dia a mais
+  }
+  return r;
+}
+function avisoSaude(x, p, {t, l}) {
+  l = l.filter(o => !saudeFeita(x, o.dia, o.h));
+  if (!l.length) return [];
+  const base = {tipo: "lembrete", para: x.who, t, url: "/#saude-" + x.tipo};
+  if (x.tipo === "agua") return [{...base, tag: p, titulo: "Hora de beber água", texto: `${x.dia === l[0].dia ? x.n || 0 : 0} de ${x.meta} copos hoje.`}];
+  return l.map(o => ({...base, tag: `${p}@${o.dia}T${o.h}`, ...(x.disc ? {titulo: "Lembrete para você", texto: "Abra a aba Saúde para ver."}
+    : {titulo: x.tipo === "exercicio" ? "Hora do exercício" : o.e ? "Já tomou o remédio?" : "Hora do remédio", texto: x.title + (x.note ? ": " + x.note : "") + (o.e ? `. Era às ${o.h}. Se já tomou, marque na aba Saúde.` : "")})}));
+}
 function proximo(tipo, x, depois) {  // próximo lembrete estritamente depois do instante dado
+  if (tipo === "saude") return proximaSaude(x, depois);
   if (tipo === "tasks") {
     if (x.done || !x.due || !x.time) return null;
     const ds = diasDe(x), hoje = diaDe(depois);
@@ -134,7 +168,7 @@ export class Casa {
   }
   por(p, d) { this.sql.exec("INSERT OR REPLACE INTO docs VALUES (?, ?)", p, JSON.stringify(d)); }
   doc(p) { const l = this.sql.exec("SELECT body FROM docs WHERE path = ?", p).toArray()[0]; return l && JSON.parse(l.body); }
-  docsDe(w) { return Object.fromEntries(Object.entries(this.docs()).filter(([p, x]) => !p.startsWith("cuidados/") || (w && x.dono === w))); }
+  docsDe(w) { return Object.fromEntries(Object.entries(this.docs()).filter(([p, x]) => !PESSOAL.test(p) || (w && x.dono === w))); }
   docs() { return Object.fromEntries(this.sql.exec("SELECT path, body FROM docs").toArray().map(l => [l.path, JSON.parse(l.body)])); }
 
   async fetch(req) {
@@ -181,12 +215,12 @@ export class Casa {
     const tocar = ops.length ? [...this.lembrar(Date.now()), ...this.resumoDoDia(Date.now())] : [];  // o que já venceu toca antes de a agenda mudar
     this.ctx.storage.transactionSync(() => {
       for (const o of ops) {
-        const m = /^(tasks|plants|events|desejos|cuidados|config)\/([\w-]{1,60})$/.exec(o?.path || "");
+        const m = /^(tasks|plants|events|desejos|cuidados|saude|config)\/([\w-]{1,60})$/.exec(o?.path || "");
         if (!m || typeof o.id !== "string" || o.id.length > 80 || (m[1] === "config" && m[2] !== "casa")) continue;
         if (this.sql.exec("SELECT 1 FROM ops WHERE id = ?", o.id).toArray().length) continue;  // já recebida antes
         this.sql.exec("INSERT INTO ops VALUES (?, ?)", o.id, Date.now());
         const antes = this.doc(o.path), autor = quem(o.who) ? o.who : quemFez;  // o que foi anotado sem internet diz de quem era
-        if (m[1] === "cuidados" && (!autor || (antes ? antes.dono : o.patch?.dono) !== autor)) continue;  // só o dono mexe
+        if (PESSOAL.test(m[1]) && (!autor || (antes ? antes.dono : o.patch?.dono) !== autor)) continue;  // só o dono mexe
         if (o.patch === null) {
           if (antes && m[1] !== "config") {
             this.sql.exec("DELETE FROM docs WHERE path = ?", o.path); mudou = true;
@@ -201,7 +235,7 @@ export class Casa {
           if (!(k in o.patch)) continue;
           if (o.patch[k] === null) delete depois[k]; else if (ok(o.patch[k])) depois[k] = o.patch[k];
         }
-        if (!(m[1] === "tasks" ? depois.title && depois.room : m[1] === "plants" ? depois.name && depois.last && depois.every : m[1] === "events" ? depois.title && depois.date : m[1] === "desejos" ? depois.title && depois.by && (depois.tipo !== "faz" || depois.faz) : m[1] === "cuidados" ? depois.title && depois.dono === autor : true)) continue;
+        if (!(m[1] === "tasks" ? depois.title && depois.room : m[1] === "plants" ? depois.name && depois.last && depois.every : m[1] === "events" ? depois.title && depois.date : m[1] === "desejos" ? depois.title && depois.by && (depois.tipo !== "faz" || depois.faz) : m[1] === "cuidados" ? depois.title && depois.dono === autor : m[1] === "saude" ? depois.title && depois.who && depois.tipo && depois.ini && depois.horas && (depois.tipo !== "agua" || depois.meta) : true)) continue;
         if (m[1] === "plants" && antes && "regou" in o.patch) this.contarRega(antes, depois, quemFez);
         this.por(o.path, depois);
         mudou = true;
@@ -225,7 +259,12 @@ export class Casa {
   }
   nome(w) { return this.doc("config/casa")?.[w] || {a: "Guilherme", b: "Carol"}[w]; }
   avisoDe(tipo, antes, depois, path, quemFez) {
-    if (tipo === "cuidados") return;  // são de cada um: nunca viram aviso
+    if (PESSOAL.test(tipo)) return;
+    if (tipo === "saude") {  // só avisa quando alguém coloca algo para o outro; marcar não gera aviso
+      if (antes || !quemFez || depois.who === quemFez) return;
+      const oq = {remedio: "um remédio", exercicio: "um exercício", agua: "avisos de água"}[depois.tipo];
+      return {tag: path, url: "/#saude-" + depois.tipo, verbo: `colocou ${oq} para ${depois.who === "ab" ? "vocês dois" : "você"}`, texto: depois.disc ? "Abra a aba Saúde para ver." : (depois.tipo === "agua" ? depois.meta + " copos por dia" : depois.title) + ". " + depois.horas.split(",").join(", ")};
+    }  // são de cada um: nunca viram aviso
     if (tipo === "desejos") {
       const base = {tag: path, url: "/#casal"}, de = quemFez || depois.by, para = de === "a" ? "b" : "a", texto = depois.disc ? "Abra a aba Casal para ver." : depois.title;
       const como = depois.tipo !== "faz" ? "" : depois.faz === para ? `: você faz, ${this.nome(de)} recebe` : `: ${this.nome(de)} faz, você recebe`;
@@ -282,6 +321,7 @@ export class Casa {
     for (const [tipo, x, p] of this.itens()) {
       let n = proximo(tipo, x, de);
       for (let i = 0; n && n.t <= agora && i < 10; i++, n = proximo(tipo, x, n.t)) {
+        if (tipo === "saude") { lista.push(...avisoSaude(x, p, n)); continue; }
         if (tipo === "plants") { sede.set(n.t, [...(sede.get(n.t) || []), `${x.name} (${COMODOS[x.room] || "Casa"})`]); continue; }
         const falta = Math.round((Date.parse(n.dia) - Date.parse(diaDe(n.t))) / DIA);
         const quando = (falta === 0 ? "Hoje" : falta === 1 ? "Amanhã" : "Dia " + curta(n.dia)) + (x.time ? " às " + x.time : "");

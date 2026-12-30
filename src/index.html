@@ -147,6 +147,26 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 6px;font-wei
 <h3>Fazer um desejo</h3><div id="d-ideias"></div><div id="d-lista"></div>
 </main>
 
+<main id="saude" class="w" hidden>
+<style>#saude{padding-bottom:48px;--copo:light-dark(#7fa3ad,#6d9389)}#saude .capa{gap:22px}#saude .capa{overflow:hidden}
+#s-abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}#s-abas a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:500}#s-abas a[aria-current]{background:var(--green);border-color:var(--green);color:var(--on);font-weight:700}#s-abas [aria-current] .ic{stroke:var(--on)}#s-abas .ic{width:26px;height:26px}#s-abas b{font-size:13px;line-height:20px;min-width:20px;padding:0 5px;text-align:center;border-radius:10px;background:var(--wood);color:var(--on)}
+.cab{display:flex;align-items:center;gap:12px}.cab svg{width:58px;height:58px;flex:none}.jun .cab svg{width:92px}.jun{grid-column:1/-1}.jun .ex{border-top:1px solid var(--line);padding-top:8px}.sq .mais{justify-self:start}.jun{background:var(--wall);border-color:transparent}.jun .mais,.jun .ideas button{background:var(--card)}.jun .ex{background:var(--card);border:0;border-radius:12px;padding:8px 14px 14px}
+.ex .list li{padding:2px 0}.prg{display:grid;gap:8px}.pdias{display:grid;grid-template-columns:repeat(7,minmax(0,34px));gap:5px}.pdias i{font-style:normal;font-size:14px;font-weight:700;line-height:32px;height:34px;text-align:center;border:1px solid var(--line);border-radius:17px;color:var(--soft)}.pdias .nao{border-style:dashed;opacity:.6}.pdias .sim{background:var(--green);border-color:var(--green);color:var(--on)}.pdias .hj:not(.sim){border:2px solid var(--wood);line-height:30px;opacity:1}
+.evo{display:flex;align-items:center;gap:12px}.evo button{width:48px;padding:0;font-size:20px}.evo p{flex:1;text-align:center;line-height:1.1}.evo b{font:600 30px/1 Rokkitt,Georgia,serif}.evo small{display:block;color:var(--soft);font-size:14px;margin-top:2px}.prg .barra{margin:0}.jun .prg{max-width:460px}.sq+.sq .ex+.ex,.sq .ex+.ex{border-top:1px solid var(--line);padding-top:8px}
+#s-sem{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:16px;padding:12px 16px;border:1px solid var(--line);border-left:6px solid var(--wood);border-radius:12px;background:var(--card)}
+#s-tudo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-top:16px}.sq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;display:grid;gap:12px}.sq .list{margin:0}.sq .list li:last-child{border:0}.sq h4{margin:4px 0 -8px;font-size:15px;font-weight:700;color:var(--soft)}.sq .ideas{margin:0}
+.agua{display:flex;align-items:center;gap:18px}.agua b{font:600 40px/1 Rokkitt,Georgia,serif}.copo{width:86px;height:108px;flex:none}.agua+.act{flex-wrap:nowrap}.agua+.act .go{flex:1}
+@media(max-width:860px){#s-tudo{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){#saude .capa{padding-bottom:18px}#s-abas a{flex-direction:column;gap:2px;position:relative;font-size:15px}#s-abas b{position:absolute;top:6px;left:calc(50% + 12px)}}
+.chk[hidden]{display:none!important}.sq.jun{background:var(--wall);border-color:transparent}@media(min-width:861px){.jun .ex{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center;padding:14px 20px}.jun .prg{max-width:none}}
+#s-horas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#s-horas div{display:flex;gap:2px}#s-horas.uma{grid-template-columns:minmax(0,1fr)}#s-horas.uma .lixo{display:none}#s-mais{margin-top:8px}#s-agua{display:grid;gap:16px}#s-agua[hidden]{display:none}
+@media(max-width:480px){#gente a{min-width:0;padding-inline:4px}#gente svg{width:38px;height:38px}#gente .cs svg{width:52px}#cal{padding:0 10px;position:relative}#cal b{position:absolute;top:10px;right:3px;border:2px solid var(--bg);line-height:18px}#mn{padding:4px 4px 4px 8px;gap:2px}#mn svg:first-child{width:46px}#mn b{left:36px}}
+@media(max-width:350px){#gente a{padding-inline:1px;font-size:12px}#gente svg{width:34px}#gente .cs svg{width:50px}#mn .seta{display:none}}</style>
+<div class="capa"><div id="s-rostos"></div><div><h2>Saúde</h2><p id="s-sub"></p></div></div>
+<div id="s-sem" hidden><span>Os avisos estão desligados neste aparelho.</span><button class="go" id="s-liga">Ligar avisos</button></div>
+<div id="s-abas" role="navigation" aria-label="Partes da saúde"></div>
+<div id="s-tudo"></div>
+</main>
+
 <main id="individual" class="w" hidden>
 <style>#individual .top svg{width:72px;height:72px;flex:none}#individual .volta{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);margin-top:12px}#i-lista{padding-bottom:40px}#i-lista h3{margin-top:28px}
 #lemb{position:fixed;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:14px;box-shadow:0 14px 34px #0004;padding:16px 16px 12px 18px;animation:sobe .3s ease-out}@keyframes sobe{from{opacity:0;transform:translate(-50%,20px)}}
@@ -210,6 +230,22 @@ dialog form{display:grid;gap:16px}dialog label{display:grid;gap:4px;font-weight:
 <label>Repetir<select id="k-rep"><option value="0">Não repete</option><option value="1">Todo dia</option><option value="2">A cada 2 dias</option><option value="7">Toda semana</option><option value="15">A cada 15 dias</option><option value="30">A cada 30 dias</option></select></label>
 <fieldset id="l-ksem"><legend>Em quais dias</legend><div class="ds" id="k-sem"></div></fieldset>
 <label><span id="k-duel">A partir de</span><input id="k-due" type="date"></label><p class="erro" id="k-dica" role="alert"></p>
+<div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
+<dialog id="ds" aria-labelledby="dst"><form id="fs" novalidate><h3 id="dst"></h3>
+<label>Para quem<select id="s-who"></select></label>
+<label id="l-sn">Nome<input id="s-title" maxlength="80"></label>
+<label id="l-snote"><span id="s-notel"></span><input id="s-note" maxlength="160"></label>
+<fieldset id="l-shoras"><legend>Horários</legend><div id="s-horas"></div><button type="button" id="s-mais">Outro horário</button></fieldset>
+<label id="l-srep">Em quais dias<select id="s-rep"><option value="1">Todo dia</option><option value="2">Dia sim, dia não</option><option value="7">Dias da semana</option></select></label>
+<fieldset id="l-ssem"><legend>Dias da semana</legend><div class="ds" id="s-dias"></div></fieldset>
+<div class="two" id="l-sdatas"><label>A partir de<input id="s-ini" type="date"></label><label>Até, se tiver fim<input id="s-fim" type="date"></label></div>
+<div id="s-agua"><label>Copos por dia<input id="s-meta" type="number" min="1" max="30" inputmode="numeric"></label><div class="two"><label>Avisar das<input id="s-de" type="time"></label><label>Até as<input id="s-ate" type="time"></label></div><label>A cada<select id="s-cada"><option value="60">1 hora</option><option value="90">1 hora e meia</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label><p class="soft" id="s-quais" role="status"></p></div>
+<fieldset id="l-sprog"><legend>Acompanhar a evolução</legend><select id="s-un" aria-label="Medir em"><option value="">Só os dias feitos</option><option value="min">Minutos</option><option value="km">Quilômetros</option><option value="kg">Quilos</option><option value="rep">Repetições</option></select><div class="two" style="margin-top:10px"><label id="l-smed">Quanto faço hoje<input id="s-med" type="number" min="0" step="any" inputmode="decimal"></label><label id="l-salvo">Quero chegar em<input id="s-alvo" type="number" min="0" step="any" inputmode="decimal"></label></div></fieldset>
+<label class="chk"><input type="checkbox" id="s-aviso"><span>Receber os avisos</span></label>
+<label class="chk" id="l-sdnv"><input type="checkbox" id="s-dnv"><span>Avisar de novo em 15 minutos, se não for marcado</span></label>
+<label class="chk" id="l-sdisc"><input type="checkbox" id="s-disc"><span>Aviso discreto: a notificação não mostra o que é</span></label>
+<p class="soft" id="s-receita">O app só lembra o que você escrever. Siga a receita do seu médico.</p>
+<p class="erro" id="s-erro" role="alert"></p>
 <div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
 <dialog id="de" aria-labelledby="det"><form id="fe"><h3 id="det">Compromisso</h3>
 <label>O que é<input id="e-title" required maxlength="120" placeholder="Dentista, aniversário, visita"></label>
