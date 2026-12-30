@@ -5,7 +5,7 @@ R='/home/claude/nossa-casa/'
 def paginas(b,w,h,esc='light',mov='reduce',esp=1):
     c=b.new_context(viewport={'width':w,'height':h},color_scheme=esc,reduced_motion=mov,device_scale_factor=esp,service_workers='block');g=c.new_page()
     g.on('pageerror',lambda e:print('ERR',e))
-    js=open(R+'src/app.js',encoding='utf-8').read().rstrip();k=js.rindex('}');js=js[:k]+"\n;globalThis.__n=(n,extra=[])=>{ready=true;failed='';codigo='x';names={a:'Guilherme',b:'Carol'};jardim={n,a:Math.ceil(n*.55),b:Math.floor(n*.45)};const h=today();plants=[{id:'1',name:'Jiboia da sala',room:'sala',every:7,last:add(h,-7),time:'09:00',bom:Math.min(20,Math.floor(n/3))},{id:'2',name:'Espada de São Jorge',room:'sala',every:14,last:add(h,-3),time:'09:00',bom:2}];view='plantas';document.querySelectorAll('dialog[open]').forEach(d=>d.close());render()}\n"+js[k:]
+    js=open(R+'src/app.js',encoding='utf-8').read().rstrip();k=js.rindex('}');js=js[:k]+"\n;globalThis.__eval=c=>eval(c);globalThis.__n=(n,extra=[])=>{ready=true;failed='';codigo='x';names={a:'Guilherme',b:'Carol'};jardim={n,a:Math.ceil(n*.55),b:Math.floor(n*.45)};const h=today();plants=[{id:'1',name:'Jiboia da sala',room:'sala',every:7,last:add(h,-7),time:'09:00',bom:Math.min(20,Math.floor(n/3))},{id:'2',name:'Espada de São Jorge',room:'sala',every:14,last:add(h,-3),time:'09:00',bom:2}];view='plantas';document.querySelectorAll('dialog[open]').forEach(d=>d.close());render()}\n"+js[k:]
     def r(x):
         u=x.request.url.split('casa.test')[1].split('?')[0]
         if u=='/': return x.fulfill(content_type='text/html',body=open(R+'src/index.html',encoding='utf-8').read())

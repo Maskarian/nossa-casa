@@ -8,7 +8,7 @@ const ROOMS=[
 ['banheiro','Banheiro','<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M8 6h4M7 19l-1 2M17 19l1 2"/>',[['Lavar o box',7],['Limpar o vaso',7],['Trocar as toalhas',7],['Limpar o espelho',15]]]];
 const PL=['plantas','Plantas','<path d="M7 15h10l-1.5 6h-7zM12 15V8M12 10C7 10 5 7 5 3c5 0 7 3 7 7zM12 12c0-4 2-6 7-6 0 4-2 6-7 6z"/>'];
 const ALL=[...ROOMS,PL],rn=id=>id==='geral'?'Sem cômodo':(ALL.find(r=>r[0]===id)||['',''])[1];
-let db=null,tasks=[],plants=[],events=[],guias={},jardim={},mes='',dia='',names=null,ready=false,failed='',view='',edit=null,last=null,tm;
+let db=null,tasks=[],plants=[],events=[],desejos=[],cuidados=[],guias={},jardim={},mes='',dia='',names=null,ready=false,failed='',view='',edit=null,last=null,tm;
 let me='';try{me=localStorage.getItem('eu')||''}catch{}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date()),add=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
@@ -31,17 +31,41 @@ const preve=(t,s)=>{if(t.done||!t.due||s<=today()||s<=t.due)return null;const ds
 const DS=[...'dom seg ter qua qui sex sáb'.split(' ')].map((n,i)=>`<button type="button" data-ds="${i}" aria-pressed="false" aria-label="${SEM[i]}">${n}</button>`).join('');
 const marcaDs=(id,ds)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',ds.includes(b.dataset.ds))),trocaDs=(ds,d)=>[...'0123456'].filter(x=>x===d?!ds.includes(d):ds.includes(x)).join('');
 
-// ---------- as duas carinhas-planta ----------
+// ---------- as duas carinhas ----------
 let novoDe='ab',novo={due:'',sem:'',rev:false};
 const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),deCarol=w=>semAcento(nm(w)).startsWith('carol');
 const tipoCara=w=>deCarol(w)?'c':deCarol(outro(w))?'g':w==='a'?'g':'c';
 const OLHO=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.9" fill="#2b2720"/><circle cx="${x+.9}" cy="${y-1}" r="1" fill="#fff"/>`;
-const CARA={
-g:`<path d="M32 18V9" stroke="#5c7f4b" stroke-width="3" stroke-linecap="round"/><path d="M32 11C23 12 18 8 17.5 1.5 26 1 32 4 32 11Z" fill="#6d9457"/><path d="M32 11C41 11 46 8 46.5 1.5 38 1 32 4 32 11Z" fill="#5c7f4b"/><path d="M15 41C7 41 3 36 3 29 11 29 16 34 15 41Z" fill="#6d9457"/><path d="M49 41C57 41 61 36 61 29 53 29 48 34 49 41Z" fill="#5c7f4b"/><path d="M32 16C45 16 52 26 52 39 52 53 43 62 32 62S12 53 12 39C12 26 19 16 32 16Z" fill="#a9cb8b"/><path d="M41 18C49 22 52 30 52 39 52 53 43 62 32 62 46 57 49 36 41 18Z" fill="#0001"/><path d="M19 29C21 24 24 22 28 21" stroke="#fff9" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M19.5 34q4-3.5 8.5 0M36 34q4-3.5 8.5 0" stroke="#3f5b3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${OLHO(24,41)}${OLHO(40,41)}<ellipse cx="18.5" cy="48" rx="3.6" ry="2.4" fill="#d9624a66"/><ellipse cx="45.5" cy="48" rx="3.6" ry="2.4" fill="#d9624a66"/><path d="M24 47.5H40C39.5 54 36 57 32 57S24.5 54 24 47.5Z" fill="#7c2f25"/><path d="M27 54.5c3-2 7-2 10 0-1.3 1.7-3 2.5-5 2.5s-3.7-.8-5-2.5Z" fill="#e98a74"/>`,
-c:[-150,-125,-100,-75,-50,-25,150,125,100,75,50,25,0].map((a,i)=>`<path d="M0 0C-9-7-10-21 0-32 10-21 9-7 0 0Z" transform="translate(32 37)rotate(${a})" fill="${i%2?'#456a3f':'#5c7f4b'}"/>`).join('')+`<ellipse cx="32" cy="40" rx="17" ry="19" fill="#bcd99f"/><path d="M41 24C47 28 49 34 49 40 49 51 42 59 32 59 43 54 46 40 41 24Z" fill="#0001"/><path d="M33 20C23 18 15 25 14 37 24 36 32 30 33 20Z" fill="#456a3f"/><path d="M31 20C41 18 49 25 50 37 40 36 32 30 31 20Z" fill="#5c7f4b"/>${OLHO(25,43)}${OLHO(39,43)}<path d="M20.8 42.6C21.6 38.8 28.4 38.8 29.2 42.2M43.2 42.6C42.4 38.8 35.6 38.8 34.8 42.2M20.9 42.2 18.6 41.6M43.1 42.2 45.4 41.6" stroke="#2b2720" stroke-width="1.6" stroke-linecap="round" fill="none"/><ellipse cx="20" cy="49" rx="3.3" ry="2.2" fill="#d9624a77"/><ellipse cx="44" cy="49" rx="3.3" ry="2.2" fill="#d9624a77"/><path d="M25.5 50q6.5 7 13 0" stroke="#7c2f25" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(47 17)">${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.7" ry="5" transform="rotate(${a})" fill="#d9624a"/>`).join('')}<circle r="3" fill="#f6d58a"/></g>`};
+const CORA='M0 3.4C-4.6.3-3.9-3.5-1.5-3.5-.6-3.5 0-2.8 0-2 0-2.8.6-3.5 1.5-3.5 3.9-3.5 4.6.3 0 3.4Z',coracao=(x,y,t=1,c='#d9624a')=>`<path d="${CORA}" transform="translate(${x} ${y})scale(${t})" fill="${c}"/>`;
+// os rostos de quem mora aqui, no estilo do app: "am" troca os olhos por corações e "pl" põe o toque de planta
+const rosto={
+g:(am,pl)=>`${pl?'<path d="M32 12V6" stroke="#5c7f4b" stroke-width="2.4" stroke-linecap="round"/><path d="M32 7.5C26 8.5 22 6 21 .8 27.5 0 31.5 2.5 32 7.5Z" fill="#6d9457"/><path d="M32 7.5C38 8.5 42 6 43 .8 36.5 0 32.5 2.5 32 7.5Z" fill="#5c7f4b"/>':''}
+<path d="M5 78C5 60 15 54.5 32 54.5S59 60 59 78Z" fill="#74363f"/><path d="M25 46H39V56C39 60 25 60 25 56Z" fill="#b98260"/><path d="M23.5 55.5C25 61 39 61 40.5 55.5" fill="none" stroke="#d5d8d8" stroke-width="1.3"/>
+<ellipse cx="13" cy="35" rx="3.6" ry="5" fill="#c28a62"/><ellipse cx="51" cy="35" rx="3.6" ry="5" fill="#c28a62"/><circle cx="12.6" cy="40" r="2.9" fill="#211f1e"/><circle cx="51.4" cy="40" r="2.9" fill="#211f1e"/>
+<path d="M32 10.5C43 10.5 50 18.5 50 30 50 44 42.5 54.5 32 54.5S14 44 14 30C14 18.5 21 10.5 32 10.5Z" fill="#d29c74"/><path d="M42 13.5C47.5 17 50 23 50 30 50 44 42.5 54.5 32 54.5 44 49 47 28 42 13.5Z" fill="#0001"/><path d="M20.5 20.5C22 17.2 24.5 15.2 28 14.2" stroke="#fff8" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M14.3 34C14.9 46 22 55 32 55S49.1 46 49.7 34C48.7 39.5 47 42.6 44 43.2 41 39.8 36 39.3 32 40.3 28 39.3 23 39.8 20 43.2 17 42.6 15.3 39.5 14.3 34Z" fill="#46322a" opacity=".72"/>
+<path d="M24 43.3C29 44.3 35 44.3 40 43.3 39.5 48.3 36.3 50.5 32 50.5S24.5 48.3 24 43.3Z" fill="#7c2f25"/><path d="M24 43.3C29 44.3 35 44.3 40 43.3 39.9 44.9 39.5 46 39 46.9 34.5 47.6 29.5 47.6 25 46.9 24.5 46 24.1 44.9 24 43.3Z" fill="#fff"/>
+<path d="M30 36.7q2 1.5 4 0" stroke="#a56c47" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+<path d="M18.5 24.2q4.5-2.7 9-.6M36.5 23.6q4.5-2.1 9 .6" stroke="#3d2b23" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+<path d="M17 26.8H29.3Q30.3 26.8 30.2 28L29.7 33Q29.3 35.8 26.5 35.8H20.5Q17.3 35.8 16.8 32.8L16 28Q15.9 26.8 17 26.8ZM47 26.8H34.7Q33.7 26.8 33.8 28L34.3 33Q34.7 35.8 37.5 35.8H43.5Q46.7 35.8 47.2 32.8L48 28Q48.1 26.8 47 26.8Z" fill="#fff" fill-opacity=".2"/>
+${am?coracao(23.4,31.2,1.12)+coracao(40.6,31.2,1.12):OLHO(23.5,31)+OLHO(40.5,31)}
+<path d="M17 26.8H29.3Q30.3 26.8 30.2 28L29.7 33Q29.3 35.8 26.5 35.8H20.5Q17.3 35.8 16.8 32.8L16 28Q15.9 26.8 17 26.8ZM47 26.8H34.7Q33.7 26.8 33.8 28L34.3 33Q34.7 35.8 37.5 35.8H43.5Q46.7 35.8 47.2 32.8L48 28Q48.1 26.8 47 26.8Z" fill="none" stroke="#4b5d6b" stroke-width="1.6"/><path d="M30.2 28.6q1.8-1 3.6 0M16 28 13.5 29M48 28 50.5 29" stroke="#4b5d6b" stroke-width="1.7" fill="none" stroke-linecap="round"/>`,
+c:(am,pl)=>`<path d="M31 5C17 4 9 13 9.5 26 10 36 4 41 4.5 51 5 59 9 63 9 74H55C55 63 59.5 59 59.5 50 59.5 41 54 36 54.5 26 55 13 45 4 31 5Z" fill="#a98658"/><path d="M12 36C10 43 7 46 8.5 54M15.5 40C14 47 12 50 13.5 60M52 36C54 43 57 46 55.5 54M48.5 40C50 47 52 50 50.5 60" stroke="#dcc190" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+<path d="M7 78C7 61 17 56 32 56S57 61 57 78Z" fill="#3a3740"/><path d="M26 47H38V55C44 56 44 63 32 64.5 20 63 20 56 26 55Z" fill="#e8b99a"/><path d="M23.5 56.5C26 62 38 62 40.5 56.5" stroke="#cfd6da" stroke-width=".9" fill="none"/><path d="M32 60.3 33.7 62.2 32 64.3 30.3 62.2Z" fill="#dff0f7" stroke="#9fb4bf" stroke-width=".5"/>
+<ellipse cx="32" cy="34" rx="15.5" ry="18" fill="#f3cfb4"/><path d="M41 19.5C46 23 47.5 28.5 47.5 34 47.5 44.5 40.5 52 32 52 42 47 45 33 41 19.5Z" fill="#0000000d"/>
+<path d="M27 8C15 10 10.5 20 12.5 33 13.5 39 13 42 11.5 45 16.5 43 18 37 18.5 32 19 25 23 19.5 29.5 15.5Z" fill="#bb9762"/><path d="M27 8C41 5 53 13 52 29 51.7 37 52 41 53 45 47.5 43.5 46 37 45.5 32 44.5 23.5 37 18.5 27.5 16Z" fill="#c7a46e"/>
+<path d="M27 7.5C18.5 8 13.5 13 12.5 20 16.5 14.5 21 13.5 27.3 16 34 13 44 14 50.5 21.5 49 11 38.5 5 27 7.5Z" fill="#6f5238"/><path d="M16 21C14.5 26 15 31 15.5 36M21 16.5C17.5 20 16.5 25 16.8 30M37 14.5C44 18.5 48 25 48 33M43 13.5C48.5 18 50.5 25 50 33" stroke="#e3cb9c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+${am?coracao(25.3,34.5,1.05)+coracao(38.7,34.5,1.05)+'<path d="M20.2 32.3 18.6 31.2M43.8 32.3 45.4 31.2" stroke="#2b2720" stroke-width="1.3" stroke-linecap="round"/>':OLHO(25.5,34.5)+OLHO(38.5,34.5)+'<path d="M21.5 34.3C22 30.9 28.8 30.9 29.4 33.8M42.5 34.3C42 30.9 35.2 30.9 34.6 33.8M21.5 34 19.6 32.8M42.5 34 44.4 32.8" stroke="#2b2720" stroke-width="1.5" stroke-linecap="round" fill="none"/>'}
+<path d="M20.8 28q4-2.6 8-.7M35.2 27.3q4-1.9 8 .7" stroke="#6a4a34" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<ellipse cx="21.5" cy="40.5" rx="3" ry="2" fill="#e5776a55"/><ellipse cx="42.5" cy="40.5" rx="3" ry="2" fill="#e5776a55"/><path d="M30.5 39.5q1.5 1.2 3 0" stroke="#d49a7c" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+<path d="M24.5 42.8C29 44 35 44 39.5 42.8 39 47.6 36 49.8 32 49.8S25 47.6 24.5 42.8Z" fill="#7c2f25"/><path d="M24.5 42.8C29 44 35 44 39.5 42.8 39.3 44.4 38.9 45.5 38.3 46.5 34 47.2 30 47.2 25.7 46.5 25.1 45.5 24.7 44.4 24.5 42.8Z" fill="#fff"/><path d="M24.5 42.8C29 44 35 44 39.5 42.8 39 47.6 36 49.8 32 49.8S25 47.6 24.5 42.8Z" fill="none" stroke="#c75b6c" stroke-width="1.2" stroke-linejoin="round"/>
+${pl?`<g transform="translate(46.5 15)scale(.86)">${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.7" ry="5" transform="rotate(${a})" fill="#d9624a"/>`).join('')}<circle r="3" fill="#f6d58a"/></g>`:''}`};
+const PLANTA=0,CARA={g:rosto.g(0,PLANTA),c:rosto.c(0,PLANTA)};
 const cara=w=>`<svg viewBox="0 0 64 64" aria-hidden="true">${CARA[tipoCara(w)]}</svg>`,ordem=()=>tipoCara('a')==='g'?['a','b']:['b','a'];
+// os dois apaixonados: os mesmos rostos, encostados, com corações no lugar dos olhos
+const casal=(cls='')=>`<svg viewBox="0 0 107 68" class="${cls}" aria-hidden="true"><g transform="translate(0 6)rotate(8 32 40)">${rosto.g(1,PLANTA)}</g><g transform="translate(43 6)rotate(-8 32 40)">${rosto.c(1,PLANTA)}</g><g class="bate">${coracao(53,8,1.9)}</g></svg>`;
 const caras=w=>w==='ab'?ordem().map(cara).join(''):cara(w);
-function pintarGente(){$('atu').hidden=!pc;$('gente').innerHTML=ordem().map(w=>{const n=tasks.filter(t=>agora(t)&&t.who===w).length,at=view==='p-'+w;return `<a href="#p-${w}" data-k="g${w}" ${at?'aria-current="page"':''} aria-label="${esc(nm(w))}${n?', '+plu(n,'tarefa','tarefas'):''}">${cara(w)}<span>${esc(nm(w))}</span>${n?`<b>${n}</b>`:''}</a>`}).join('');
+function pintarGente(){$('atu').hidden=!pc;$('gente').innerHTML=ordem().map(w=>{const n=tasks.filter(t=>agora(t)&&t.who===w).length,at=view==='p-'+w;return `<a href="#p-${w}" data-k="g${w}" ${at?'aria-current="page"':''} aria-label="${esc(nm(w))}${n?', '+plu(n,'tarefa','tarefas'):''}">${cara(w)}<span>${esc(nm(w))}</span>${n?`<b>${n}</b>`:''}</a>`}).join('')+`<a href="#casal" class="cs" data-k="gab" ${view==='casal'||view==='individual'?'aria-current="page"':''} aria-label="Casal${esperando()?', '+plu(esperando(),'desejo novo','desejos novos'):''}">${casal()}<span>Casal</span>${esperando()?`<b>${esperando()}</b>`:''}</a>`;
   $('qw').innerHTML=caras(novoDe)+(novo.rev&&novoDe!=='ab'?'<i aria-hidden="true">⇄</i>':'');$('qd').lastElementChild.textContent=novo.sem?todaSemana(novo.sem).replace(/^t/,'T').replace(/^d/,'D'):novo.due?when(novo.due).replace(/^[ha]/,c=>c.toUpperCase()):'Sem dia';$('qw').setAttribute('aria-label','Quem faz a nova tarefa: '+nm(novoDe)+'. Trocar')}
 const porPrazo=(a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.created-b.created;
 function pintarPessoa(w){
@@ -90,14 +114,14 @@ function row(t){const bits=[esc(nm(t.who))+(t.rev&&t.rep>0&&t.who!=='ab'?', reve
   return `<li class="${open(t)?'':'ok'}"><button class="ck" data-k="c${esc(t.id)}" data-tog="${esc(t.id)}" aria-pressed="${!open(t)}" aria-label="Marcar ${esc(t.title)}" ${resting(t)?'disabled':''}>${CK}</button><button class="ed" data-k="e${esc(t.id)}" data-ed="${esc(t.id)}"><span>${esc(t.title)}</span><small>${bits.join(', ')}</small></button><button class="quem" data-k="h${esc(t.id)}" data-who="${esc(t.id)}" aria-label="Quem faz: ${esc(nm(t.who))}. Trocar">${caras(t.who)}${t.rev&&t.rep>0&&t.who!=='ab'?'<i aria-hidden="true">⇄</i>':''}</button><button class="lixo" data-k="l${esc(t.id)}" data-del="${esc(t.id)}" aria-label="Apagar ${esc(t.title)}">${LIXO}</button></li>`}
 const ul=a=>`<ul class="list">${a.map(row).join('')}</ul>`;
 
-function render(){tasks=tasks.map(rolar);
+function render(){tasks=tasks.map(rolar);cuidados=cuidados.map(rolar);
   const k=document.activeElement?.dataset?.k,opened=!!document.querySelector('#lista details[open]');
   const cnt=id=>id==='plantas'?plants.filter(p=>days(next(p))<=0).length:tasks.filter(t=>t.room===id&&agora(t)).length;
   let tot=0;$('tabs').innerHTML=[['inicio','Início','<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>'],...ALL].map(r=>{const c=r[0]==='inicio'?0:cnt(r[0]);tot+=c;return `<a href="#${r[0]}" data-k="n${r[0]}" ${view===r[0]?'aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${r[2]}</svg><span>${r[1]}</span>${c?`<b>${c}</b>`:''}</a>`}).join('');
   const mb=$('mn').querySelector('b');mb.hidden=!tot;mb.textContent=tot;$('mn').setAttribute('aria-label','Cômodos'+(tot?', '+plu(tot,'tarefa a fazer','tarefas a fazer'):''));
-  $('home').hidden=view!=='inicio';$('agenda').hidden=view!=='agenda';pintarGente();$('room').hidden=view==='inicio'||view==='agenda';
+  $('home').hidden=view!=='inicio';$('agenda').hidden=view!=='agenda';pintarGente();$('casal').hidden=view!=='casal';$('individual').hidden=view!=='individual';$('room').hidden=['inicio','agenda','casal','individual'].includes(view);
   const hj=doDia(today()),nh=hj.ev.length+hj.ta.filter(open).length+hj.pl.length,c=$('cal');c.lastElementChild.hidden=!nh;c.lastElementChild.textContent=nh;c.toggleAttribute('aria-current',view==='agenda');c.setAttribute('aria-label',nh?'Agenda, '+plu(nh,'item hoje','itens hoje'):'Agenda');
-  if(view==='agenda')pintarAgenda();else if(view[1]==='-')pintarPessoa(view[2]);else if(view==='inicio'){
+  if(view==='agenda')pintarAgenda();else if(view==='casal')pintarCasal();else if(view==='individual')pintarIndividual();else if(view[1]==='-')pintarPessoa(view[2]);else if(view==='inicio'){
     const now=tasks.filter(t=>open(t)&&t.due&&t.due<=today()).length,w=cnt('plantas'),tot=tasks.filter(agora).length;
     $('resumo').textContent=failed||(!ready?'Abrindo a lista de vocês…':!tasks.length&&!plants.length&&!events.length?'Escolha um cômodo e adicione a primeira tarefa.':[now?plu(now,'tarefa para hoje','tarefas para hoje'):tot?plu(tot,'tarefa sem pressa','tarefas sem pressa'):'Tudo em dia',w?plu(w,'planta com sede','plantas com sede'):'',hj.ev.length?plu(hj.ev.length,'compromisso hoje','compromissos hoje'):''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')+'.');
     $('rooms').innerHTML=ALL.map(r=>{const c=cnt(r[0]),p=r[0]==='plantas',all=p?plants.length:tasks.filter(t=>t.room===r[0]).length;
@@ -119,6 +143,7 @@ function render(){tasks=tasks.map(rolar);
       +(ready&&ideas.length?`<h3>Ideias</h3><div class="ideas">${ideas.map(i=>`<button data-k="i${esc(i[0])}" data-idea="${esc(i[0])}">${esc(i[0])}, ${REP[i[1]]}</button>`).join('')}</div>`:'')}
   }
   if(failed)$('rsub').textContent=failed;
+  lembrarCuidados();
   if(vendo&&$('dg').open&&ready)pintarFicha();
   if(k&&!document.querySelector('dialog[open]'))document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}
 function donos(){const s=$('t-who'),v=s.value||'ab',rep=Number($('t-rep').value);
@@ -126,6 +151,62 @@ function donos(){const s=$('t-who'),v=s.value||'ab',rep=Number($('t-rep').value)
 function people(){const o='<option value="ab">Nós dois</option><option value="a">'+esc(nm('a'))+'</option><option value="b">'+esc(nm('b'))+'</option>';
   const b=$('filtro').value;donos();const x=$('e-who').value||'ab';$('e-who').innerHTML=o;$('e-who').value=x;$('filtro').innerHTML='<option value="">Tarefas de todos</option>'+o.replace(/^.*?<\/option>/,'');$('filtro').value=b}
 $('p-room').innerHTML=ROOMS.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');$('t-room').innerHTML=$('p-room').innerHTML+'<option value="geral">Sem cômodo (só na agenda)</option>';
+
+// ---------- casal: desejos sem data ----------
+const DESEJOS=[['Massagem',1,'<path d="M4 20c0-4 2-6 5-7l3-1 2.5-4M12 12l5-1.5c2-.5 3 .5 3 2 0 1-.7 1.7-2 2l-5 1.5M8 20h7c3 0 5-2 6-4M6 5c1 1 1 2 0 3M10 4c1 1 1 2 0 3"/>'],['Banho juntos',0,'<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM7 19l-1 2M17 19l1 2M8 8.5a1.5 1.5 0 1 0 0-.1M13 6a2 2 0 1 0 0-.1M17 9a1.2 1.2 0 1 0 0-.1"/>'],['Tempo ao ar livre',0,'<path d="M9 21v-6M9 15c-4 0-6-2-5-5-1-3 2-5 5-7 3 2 6 4 5 7 1 3-1 5-5 5zM3 21h18M18 5.5a2 2 0 1 0 0-.1M18 1.5v1M22 5.5h-1M20.8 2.7l-.7.7M15.2 8.300l.7-.7M20.8 8.300l-.7-.7"/>'],['Café na cama',1,'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M3 21h14M8 6c0-1.5 1.5-1.5 1.5-3M12 6c0-1.5 1.5-1.5 1.5-3"/>'],['Cafuné',1,'<path d="M5 13a7 7 0 0 1 14 0v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5zM9 15v.1M15 15v.1M10 18c1.3.8 2.7.8 4 0M7 5c1.5-2 3.5-2 5-.5C13.5 3 15.5 3 17 5"/>'],['Jantar a dois',0,'<path d="M5 3v6a2.5 2.5 0 0 0 5 0V3M7.5 3v18M17 21v-7M17 14c-2.5 0-3-3-3-5 0-3 1.5-6 3-6z"/>'],['Filme juntinhos',0,'<path d="M3 5h18v12H3zM8 21h8M12 17v4M12 13.5C8.5 11 9.5 8.5 11 8.5c.6 0 1 .4 1 .9 0-.5.4-.9 1-.9 1.5 0 2.5 2.5-1 5z"/>']];
+let faz='',tipoD='juntos';
+const esperando=()=>me?desejos.filter(d=>!d.done&&!d.resp&&d.by!==me).length:0;
+const comoE=d=>d.tipo==='faz'?nm(d.faz)+' faz, '+nm(outro(d.faz))+' recebe':'Para fazer juntos';
+const parzinho=w=>`<span class="par">${cara(w)}<svg viewBox="-6 -6 12 12" class="seta2" aria-hidden="true">${coracao(0,0,1)}</svg>${cara(outro(w))}</span>`;
+function cartao(d){const meu=d.by===me;return `<li class="dj${d.done?' feito':''}">${d.tipo==='faz'?parzinho(d.faz):`<span class="par um">${casal()}</span>`}<div><h3>${esc(d.title)}</h3><p>${esc(comoE(d))}</p>${d.note?`<p class="rec">“${esc(d.note)}”</p>`:''}<p class="soft">Desejo de ${esc(nm(d.by))}${d.done?'':d.resp==='sim'?'. <b class="sim">'+esc(nm(outro(d.by)))+' também quer</b>':d.resp==='depois'?'. '+esc(nm(outro(d.by)))+' prefere outro dia':''}</p>
+  <div class="act">${d.done?`<button data-dj="volta" data-id="${esc(d.id)}">Desejar de novo</button>`:(me&&!meu?(d.resp==='sim'?'':`<button class="go" data-dj="sim" data-id="${esc(d.id)}">Quero também</button>`)+(d.resp==='depois'?'':`<button data-dj="depois" data-id="${esc(d.id)}">Outro dia</button>`):'')+`<button data-dj="feito" data-id="${esc(d.id)}">Realizamos</button>`}</div></div>
+  ${meu||d.done?`<button class="lixo" data-dj="apagar" data-id="${esc(d.id)}" aria-label="Apagar ${esc(d.title)}">${LIXO}</button>`:''}</li>`}
+function pintarCasal(){const ab=desejos.filter(d=>!d.done).sort((a,b)=>b.created-a.created),ok=desejos.filter(d=>d.done).sort((a,b)=>(b.doneT||0)-(a.doneT||0)).slice(0,30),op=!!document.querySelector('#d-lista details[open]');
+  if(!$('d-rosto').innerHTML){$('d-rosto').innerHTML=casal('grande');$('d-ideias').innerHTML=DESEJOS.map((d,i)=>`<button data-de="${i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d[2]}</svg><span>${d[0]}</span></button>`).join('')+'<button data-de="outro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Outro desejo</span></button>'}
+  const n=cuidados.filter(agora).length;$('d-ind').querySelector('i').hidden=!n;$('d-ind').setAttribute('aria-label','Individual: seus cuidados'+(n?', '+plu(n,'para hoje','para hoje'):''));
+  $('d-sub').textContent=failed||(ab.length?plu(ab.length,'desejo no ar','desejos no ar'):'Que tal um desejo para hoje?');
+  $('d-lista').innerHTML=(ab.length?`<h3>Desejos no ar</h3><ul class="djs">${ab.map(cartao).join('')}</ul>`:'')+(ok.length?`<details ${op?'open':''}><summary>Realizados (${ok.length})</summary><ul class="djs">${ok.map(cartao).join('')}</ul></details>`:'')}
+const semDono=()=>{if(me)return false;toast('Primeiro diga quem usa este aparelho.');openCfg();return true};
+function verDesejo(){$('dw').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipoD));$('w-par').hidden=tipoD!=='faz';$('w-par').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===faz));$('w-erro').textContent=''}
+function abrirDesejo(i){if(semDono())return;const d=DESEJOS[i];faz='';tipoD=d&&d[1]?'faz':'juntos';$('dwt').textContent=d?d[0]:'Outro desejo';$('w-title').value=d?d[0]:'';$('w-livre').hidden=!!d;$('w-title').required=!d;$('w-note').value='';$('w-disc').checked=false;$('w-manda').textContent='Enviar para '+nm(outro(me));
+  $('w-quem').innerHTML=ordem().map(w=>`<button type="button" data-f="${w}" aria-pressed="false">${parzinho(w)}<span>${esc(nm(w))} faz,<br>${esc(nm(outro(w)))} recebe</span></button>`).join('');verDesejo();$('dw').showModal()}
+$('d-ideias').onclick=e=>{const b=e.target.closest('button');if(b)abrirDesejo(b.dataset.de)};
+$('w-livre').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t){tipoD=t;verDesejo()}};$('w-quem').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f){faz=f;verDesejo()}};
+$('fw').onsubmit=e=>{e.preventDefault();const title=$('w-title').value.trim();if(!title)return;if(tipoD==='faz'&&!faz){$('w-erro').textContent='Escolha quem faz e quem recebe.';return $('w-quem').firstElementChild.focus()}if(!ready)return save();
+  const d={id:uid(),title,tipo:tipoD,faz:tipoD==='faz'?faz:'',note:$('w-note').value.trim(),disc:$('w-disc').checked,by:me,created:Date.now(),resp:'',done:false};put('desejos',d,'Desejo enviado para '+nm(outro(me))+'.',()=>save('desejos/'+d.id));$('dw').close()};
+$('d-lista').onclick=e=>{const b=e.target.closest('button');if(!b?.dataset.dj)return;const d=desejos.find(x=>x.id===b.dataset.id),q=b.dataset.dj;if(!d||semDono())return;const volta=()=>put('desejos',d);
+  if(q==='apagar')save('desejos/'+d.id).then(ok=>ok&&toast('Desejo apagado.',()=>save('desejos/'+d.id,strip(d),true),10000));
+  else if(q==='volta'){const n={...d,id:uid(),done:false,resp:'',by:me,created:Date.now()};delete n.doneT;put('desejos',n,'Desejo enviado para '+nm(outro(me))+'.',()=>save('desejos/'+n.id))}
+  else if(q==='feito')put('desejos',{...d,done:true,doneT:Date.now()},'Desejo realizado!',volta);
+  else put('desejos',{...d,resp:q},q==='sim'?nm(d.by)+' vai saber que você também quer.':'Tudo bem. '+nm(d.by)+' vai saber que fica para outro dia.',volta)};
+
+// ---------- individual: os cuidados de cada um. Só chegam aos aparelhos do dono e nunca viram notificação ----------
+const CUIDAR=[['Beber água',1],['Protetor solar',1],['Cuidar da pele',1],['Alongar',1],['Hidratar o cabelo',7],['Fazer a barba',7],['Cortar as unhas',15],['Cortar o cabelo',30]];
+let dsK='',lembrou=false,saiu=0;
+function cuidei(id){const t=cuidados.find(x=>x.id===id);if(!t)return;const volta=()=>put('cuidados',t);if(t.done)return put('cuidados',{...t,done:false});
+  if(t.rep>0){const ds=diasDe(t),due=ds?cairEm(ds,add(t.due>today()?t.due:today(),1)):add(today(),t.rep);return put('cuidados',{...t,due,lastDone:Date.now()},'Feito! Volta '+when(due)+'.',volta)}
+  put('cuidados',{...t,done:true,lastDone:Date.now()},'Feito!',volta)}
+function linhaK(t){const ok=!open(t),b=[];if(ok&&t.lastDone)b.push('feito '+when(iso(new Date(t.lastDone))));if(!t.done&&t.due&&days(t.due)>0)b.push((resting(t)?'volta ':'')+when(t.due));if(t.rep>0)b.push(repTxt(t));
+  return `<li class="${ok?'ok':''}"><button class="ck" data-k="kc${esc(t.id)}" data-kt="${esc(t.id)}" aria-pressed="${ok}" aria-label="Marcar ${esc(t.title)}" ${resting(t)?'disabled':''}>${CK}</button><button class="ed" data-k="ke${esc(t.id)}" data-ke="${esc(t.id)}"><span>${esc(t.title)}</span><small>${esc(b.join(', '))}</small></button><button class="lixo" data-k="kl${esc(t.id)}" data-kd="${esc(t.id)}" aria-label="Apagar ${esc(t.title)}">${LIXO}</button></li>`}
+function pintarIndividual(){const l=[...cuidados].sort(porPrazo),h=l.filter(agora),pr=l.filter(futura),rs=l.filter(resting),dn=l.filter(t=>t.done).slice(-20),bloco=(t,a)=>a.length?`<h3>${t}</h3><ul class="list">${a.map(linhaK).join('')}</ul>`:'',tem=new Set(l.filter(t=>!t.done).map(t=>t.title.toLowerCase()));
+  $('i-rosto').innerHTML=me?CARA[tipoCara(me)]:'';$('i-novo').hidden=!me;$('i-sub').textContent=me?nm(me)+', só você vê esta lista. Os lembretes aparecem ao abrir o app.':'Diga quem usa este aparelho para ver os seus cuidados.';
+  $('i-lista').innerHTML=!me?'<button class="go" data-kq="1">Escolher quem sou eu</button>':!ready?`<p class="empty">${esc(failed||'Abrindo…')}</p>`:(h.length?bloco('Para hoje',h):`<p class="empty">${l.length?'Nada para hoje.':'Adicione um cuidado ou toque em uma ideia abaixo.'}</p>`)+bloco('Próximos',pr)+bloco('Em dia',rs)+bloco('Feitos',dn)+`<h3>Ideias</h3><div class="ideas">${CUIDAR.filter(c=>!tem.has(c[0].toLowerCase())).map(c=>`<button data-ki="${esc(c[0])}">${esc(c[0])}, ${REP[c[1]]}</button>`).join('')}</div>`}
+function lerK(){const old=cuidados.find(t=>t.id===edit),h=today(),rep=Number($('k-rep').value),sem=rep===7?dsK:'',ini=$('k-due').value;let due=ini||h;
+  if(sem&&!(old&&old.due===ini&&diasDe(old)===sem)){let de=ini>h?ini:h;if(old?.lastDone&&old.due===ini)de=iso(new Date(old.lastDone))===h?add(h,1):h;due=cairEm(sem,de)}
+  return{...(old||{id:uid(),dono:me,done:false,created:Date.now()}),title:$('k-title').value.trim(),rep,sem,due}}
+function verK(){const s=$('k-rep').value==='7';$('l-ksem').hidden=!s;marcaDs('k-sem',dsK);$('k-duel').textContent=Number($('k-rep').value)?'A partir de':'Para quando';$('k-dica').textContent=''}
+function abrirK(t,title='',rep=1){if(semDono())return;edit=t?.id||null;$('dkt').textContent=t?'Editar cuidado':'Novo cuidado';$('k-title').value=t?.title||title;$('k-rep').value=t?t.rep||0:rep;$('k-due').value=t?.due||'';dsK=t?diasDe(t):'';verK();$('dk').querySelector('.del').hidden=!t;$('dk').showModal()}
+const apagarK=id=>{const t=cuidados.find(x=>x.id===id);if(t)save('cuidados/'+id).then(ok=>ok&&toast('Cuidado apagado.',()=>save('cuidados/'+id,strip(t),true),10000))};
+$('k-sem').innerHTML=DS;$('k-sem').onclick=e=>{const d=e.target.closest('button')?.dataset.ds;if(d){dsK=trocaDs(dsK,d);verK()}};$('k-rep').onchange=()=>{if($('k-rep').value==='7'&&!dsK&&$('k-due').value)dsK=String(diaSem($('k-due').value));verK()};
+$('i-novo').onclick=()=>abrirK();$('dk').querySelector('.del').onclick=()=>{$('dk').close();apagarK(edit)};
+$('fk').onsubmit=e=>{e.preventDefault();if(!$('k-title').value.trim())return;if($('k-rep').value==='7'&&!dsK){$('k-dica').textContent='Escolha pelo menos um dia da semana.';return $('k-sem').firstElementChild.focus()}if(!ready)return save();const t=lerK();put('cuidados',t,t.due>today()?'Salvo. Começa '+when(t.due)+'.':'Salvo.');lembrou=true;$('dk').close()};
+$('i-lista').onclick=$('lemb').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;if(d.kt)cuidei(d.kt);else if(d.kd)apagarK(d.kd);else if(d.ke)abrirK(cuidados.find(t=>t.id===d.ke));else if(d.ki){abrirK(null,d.ki,CUIDAR.find(c=>c[0]===d.ki)[1]);$('k-rep').focus()}else if(d.kq)openCfg();else if(d.kf){$('lemb').hidden=true}};
+// o lembrete é um cartão na tela, ao abrir o app. Volta a aparecer se o app ficou fechado por um tempo ou se o dia virou
+function lembrarCuidados(){const l=me&&ready?cuidados.filter(agora).sort(porPrazo):[],c=$('lemb');
+  if(!lembrou&&ready&&me&&!document.hidden&&!document.querySelector('dialog[open]')){lembrou=today();if(l.length&&view!=='individual')c.hidden=false}
+  if(c.hidden)return;if(!l.length||view==='individual')return c.hidden=true;
+  $('l-tit').textContent=nm(me)+', seus cuidados de hoje';$('l-lista').innerHTML=l.slice(0,5).map(t=>`<li><span>${esc(t.title)}</span><button data-k="lk${esc(t.id)}" data-kt="${esc(t.id)}" aria-label="Fiz: ${esc(t.title)}">Fiz</button></li>`).join('')+(l.length>5?`<li class="soft">e mais ${l.length-5}</li>`:'')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saiu=Date.now();else if(Date.now()-saiu>12e5||(lembrou&&lembrou!==true&&lembrou!==today()))lembrou=false});
 
 // ---------- agenda ----------
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -303,12 +384,13 @@ $('fp').onsubmit=e=>{e.preventDefault();const name=$('p-name').value.trim();if(!
   const old=plants.find(p=>p.id===edit),p={...(old||{id:uid()}),name,room:$('p-room').value,every:Number($('p-every').value),time:$('p-time').value,last:$('p-last').value,note:$('p-note').value.trim()};
   put('plants',p,'Planta salva. Próxima rega: '+when(next(p))+asH(p)+'.');if(!old||old.name!==name)setTimeout(()=>buscarGuia(p.id),900);$('dp').close()};
 $('fc').onsubmit=async e=>{e.preventDefault();const a=$('c-a').value.trim(),b=$('c-b').value.trim();if(!a||!b)return;
-  me=$('c-me').value;try{localStorage.setItem('eu',me)}catch{}
+  const antes=me;me=$('c-me').value;try{localStorage.setItem('eu',me)}catch{}
+  if(antes!==me&&base){base={...base,v:-1,docs:Object.fromEntries(Object.entries(base.docs||{}).filter(([p])=>!p.startsWith('cuidados/')))};LS.por('base',base);mostrar()}  // trocou de pessoa: os cuidados da outra saem deste aparelho
   if((names?.a===a&&names?.b===b)||await save('config/casa',{a,b})){$('dc').close();aoTrocarNome()}};
 const del=(dlg,col,list,msg)=>$(dlg).querySelector('.del').onclick=async()=>{const o=list().find(x=>x.id===edit);$(dlg).close();if(o&&await save(col+'/'+o.id))toast(msg,()=>save(col+'/'+o.id,strip(o),true),10000)};
 $('dt').querySelector('.del').onclick=()=>{$('dt').close();apagar(edit)};del('de','events',()=>events,'Compromisso apagado.');del('dp','plants',()=>plants,'Planta apagada.');
 
-function route(){receber();const h=location.hash.slice(1),v=h==='agenda'||h==='p-a'||h==='p-b'||ALL.some(r=>r[0]===h)?h:'inicio',ch=v!==view;view=v;if(ch)novoDe=v[1]==='-'?v[2]:'ab';render();if(ch){scrollTo(0,0)}abrirMenu(false)}
+function route(){receber();const h=location.hash.slice(1),v=h==='agenda'||h==='casal'||h==='individual'||h==='p-a'||h==='p-b'||ALL.some(r=>r[0]===h)?h:'inicio',ch=v!==view;view=v;if(ch)novoDe=v[1]==='-'?v[2]:'ab';render();if(ch){scrollTo(0,0)}abrirMenu(false)}
 // ---------- menu da plantinha ----------
 function abrirMenu(sim,foco){const m=$('menu');if(m.hidden===!sim)return;m.hidden=!sim;$('mn').setAttribute('aria-expanded',!!sim);if(sim&&foco)(m.querySelector('[aria-current]')||m.querySelector('a')).focus()}
 $('mn').onclick=e=>abrirMenu($('menu').hidden,e.detail===0);
@@ -328,13 +410,13 @@ function receber(){const m=/^#c=([\w-]{20,80})(?:&d=([\w-]{8,60}))?$/.exec(locat
 const filaDe=()=>LS.ler('fila',[]);
 function aplicarOp(docs,o){if(o.patch===null)delete docs[o.path];else if(docs[o.path]||o.novo){const d={...docs[o.path]};for(const[k,v]of Object.entries(o.patch))if(v===null)delete d[k];else d[k]=v;docs[o.path]=d}}
 function visao(){const docs={...base?.docs};filaDe().forEach(o=>aplicarOp(docs,o));return docs}
-function mostrar(){const docs=visao();tasks=[];plants=[];events=[];guias={};jardim=docs['config/jardim']||{};names=docs['config/casa']||null;
-  for(const[p,d]of Object.entries(docs)){const[c,id]=p.split('/');if(c==='tasks')tasks.push(rolar({...d,id}));else if(c==='plants'&&/^\d{4}-\d\d-\d\d$/.test(d.last))plants.push({...d,id});else if(c==='events'&&/^\d{4}-\d\d-\d\d$/.test(d.date))events.push({...d,id});else if(c==='guias')guias[id]=d}
+function mostrar(){const docs=visao();tasks=[];plants=[];events=[];desejos=[];cuidados=[];guias={};jardim=docs['config/jardim']||{};names=docs['config/casa']||null;
+  for(const[p,d]of Object.entries(docs)){const[c,id]=p.split('/');if(c==='tasks')tasks.push(rolar({...d,id}));else if(c==='plants'&&/^\d{4}-\d\d-\d\d$/.test(d.last))plants.push({...d,id});else if(c==='events'&&/^\d{4}-\d\d-\d\d$/.test(d.date))events.push({...d,id});else if(c==='desejos')desejos.push({...d,id});else if(c==='cuidados'&&me&&d.dono===me)cuidados.push(rolar({...d,id}));else if(c==='guias')guias[id]=d}
   ready=!!base&&!!codigo;if(ready&&!failed.startsWith('Este aparelho'))failed='';people();render();
   const n=filaDe().length,s=$('st');s.hidden=!(fora&&ready);s.textContent=n?'Sem internet. '+plu(n,'mudança guardada','mudanças guardadas')+' para enviar quando a conexão voltar.':'Sem internet. Mostrando a última lista recebida.'}
 function anotar(path,data,volta){const antes=visao()[path];let patch=null;
   if(data){patch={};for(const k in data)if(!antes||antes[k]!==data[k])patch[k]=data[k];if(antes)for(const k in antes)if(!(k in data))patch[k]=null;if(antes&&!Object.keys(patch).length)return}
-  LS.por('fila',[...filaDe(),{id:uid()+uid(),path,patch,...(antes||!data?{}:{novo:true}),...(volta?{volta:true}:{})}]);mostrar();sincronizar()}
+  LS.por('fila',[...filaDe(),{id:uid()+uid(),path,patch,...(antes||!data?{}:{novo:true}),...(volta?{volta:true}:{}),...(path.startsWith('cuidados/')?{who:me}:{})}]);mostrar();sincronizar()}
 db={doc:path=>({set:async(d,volta)=>anotar(path,d,volta),delete:async()=>anotar(path,null)})};
 const api=(rota,d)=>fetch('/api/'+rota,{method:'POST',headers:{Authorization:'Bearer '+codigo,'Content-Type':'application/json'},body:typeof d==='string'?d:JSON.stringify(d),signal:AbortSignal.timeout(20000)});
 async function sincronizar(){

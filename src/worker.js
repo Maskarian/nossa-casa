@@ -45,6 +45,9 @@ const CAMPOS = {
   tasks: {title: curto(120), room: comodo, who: s => s === "ab" || s === "a" || s === "b", due: s => s === "" || data(s), time: hora, rep: num, sem: s => /^[0-6]{0,7}$/.test(s), rev: b => typeof b === "boolean", done: d => typeof d === "boolean", doneBy: quem, lastDone: num, created: num},
   plants: {name: curto(80), room: comodo, every: n => num(n) && n >= 1, last: data, time: hora, note: curto(160), by: quem, regou: num},
   events: {title: curto(120), date: data, time: hora, who: s => s === "ab" || s === "a" || s === "b", lem: n => Number.isInteger(n) && n >= -1 && n <= 20160, rep: s => ["", "semana", "mes", "ano"].includes(s), note: curto(300), created: num, by: quem},
+  // desejos do casal, sem data; e os cuidados pessoais, que só chegam aos aparelhos do dono
+  desejos: {title: curto(80), tipo: s => s === "juntos" || s === "faz", faz: s => s === "" || quem(s), note: curto(160), disc: b => typeof b === "boolean", by: quem, created: num, resp: s => ["", "sim", "depois"].includes(s), done: b => typeof b === "boolean", doneT: num},
+  cuidados: {title: curto(80), dono: quem, rep: num, sem: s => /^[0-6]{0,7}$/.test(s), due: s => s === "" || data(s), done: b => typeof b === "boolean", lastDone: num, created: num},
   config: {a: curto(30), b: curto(30)}};
 const SERVIDOR = __SERVIDOR__;  // sobe quando o programa do computador precisa de algo novo daqui
 const COMODOS = {cozinha: "Cozinha", sala: "Sala", "quarto-casal": "Quarto casal", "quarto-escritorio": "Quarto escritório", banheiro: "Banheiro", geral: "Agenda"};
@@ -131,6 +134,7 @@ export class Casa {
   }
   por(p, d) { this.sql.exec("INSERT OR REPLACE INTO docs VALUES (?, ?)", p, JSON.stringify(d)); }
   doc(p) { const l = this.sql.exec("SELECT body FROM docs WHERE path = ?", p).toArray()[0]; return l && JSON.parse(l.body); }
+  docsDe(w) { return Object.fromEntries(Object.entries(this.docs()).filter(([p, x]) => !p.startsWith("cuidados/") || (w && x.dono === w))); }
   docs() { return Object.fromEntries(this.sql.exec("SELECT path, body FROM docs").toArray().map(l => [l.path, JSON.parse(l.body)])); }
 
   async fetch(req) {
@@ -177,11 +181,12 @@ export class Casa {
     const tocar = ops.length ? [...this.lembrar(Date.now()), ...this.resumoDoDia(Date.now())] : [];  // o que já venceu toca antes de a agenda mudar
     this.ctx.storage.transactionSync(() => {
       for (const o of ops) {
-        const m = /^(tasks|plants|events|config)\/([\w-]{1,60})$/.exec(o?.path || "");
+        const m = /^(tasks|plants|events|desejos|cuidados|config)\/([\w-]{1,60})$/.exec(o?.path || "");
         if (!m || typeof o.id !== "string" || o.id.length > 80 || (m[1] === "config" && m[2] !== "casa")) continue;
         if (this.sql.exec("SELECT 1 FROM ops WHERE id = ?", o.id).toArray().length) continue;  // já recebida antes
         this.sql.exec("INSERT INTO ops VALUES (?, ?)", o.id, Date.now());
-        const antes = this.doc(o.path);
+        const antes = this.doc(o.path), autor = quem(o.who) ? o.who : quemFez;  // o que foi anotado sem internet diz de quem era
+        if (m[1] === "cuidados" && (!autor || (antes ? antes.dono : o.patch?.dono) !== autor)) continue;  // só o dono mexe
         if (o.patch === null) {
           if (antes && m[1] !== "config") {
             this.sql.exec("DELETE FROM docs WHERE path = ?", o.path); mudou = true;
@@ -196,7 +201,7 @@ export class Casa {
           if (!(k in o.patch)) continue;
           if (o.patch[k] === null) delete depois[k]; else if (ok(o.patch[k])) depois[k] = o.patch[k];
         }
-        if (!(m[1] === "tasks" ? depois.title && depois.room : m[1] === "plants" ? depois.name && depois.last && depois.every : m[1] === "events" ? depois.title && depois.date : true)) continue;
+        if (!(m[1] === "tasks" ? depois.title && depois.room : m[1] === "plants" ? depois.name && depois.last && depois.every : m[1] === "events" ? depois.title && depois.date : m[1] === "desejos" ? depois.title && depois.by && (depois.tipo !== "faz" || depois.faz) : m[1] === "cuidados" ? depois.title && depois.dono === autor : true)) continue;
         if (m[1] === "plants" && antes && "regou" in o.patch) this.contarRega(antes, depois, quemFez);
         this.por(o.path, depois);
         mudou = true;
@@ -211,7 +216,7 @@ export class Casa {
     if (mudou) { this.kv("lembrou", Date.now()); await this.marcar(); this.chamar(); }
     if (tocar.length) { if (!mudou) this.chamar(); this.ctx.waitUntil(this.avisarPara(tocar)); }
     if (lista.length) this.ctx.waitUntil(this.avisar(lista, quemFez, dev));
-    return json(d.v === v && !mudou ? {v} : {v, docs: this.docs()});
+    return json(d.v === v && !mudou ? {v} : {v, docs: this.docsDe(quemFez)});
   }
 
   deAgenda(verbo, e, path) {
@@ -220,6 +225,15 @@ export class Casa {
   }
   nome(w) { return this.doc("config/casa")?.[w] || {a: "Guilherme", b: "Carol"}[w]; }
   avisoDe(tipo, antes, depois, path, quemFez) {
+    if (tipo === "cuidados") return;  // são de cada um: nunca viram aviso
+    if (tipo === "desejos") {
+      const base = {tag: path, url: "/#casal"}, de = quemFez || depois.by, para = de === "a" ? "b" : "a", texto = depois.disc ? "Abra a aba Casal para ver." : depois.title;
+      const como = depois.tipo !== "faz" ? "" : depois.faz === para ? `: você faz, ${this.nome(de)} recebe` : `: ${this.nome(de)} faz, você recebe`;
+      if (!antes) return {...base, verbo: "tem um desejo", texto: depois.disc ? texto : texto + como + (depois.note ? `. “${depois.note}”` : "")};
+      if (depois.done && !antes.done) return {...base, verbo: "marcou um desejo como realizado", texto};
+      if (depois.resp && depois.resp !== antes.resp && !depois.done) return {...base, verbo: depois.resp === "sim" ? "também quer" : "prefere outro dia", texto};
+      return;
+    }
     if (tipo === "events") {
       if (!antes) return this.deAgenda("marcou", depois, path);
       if (antes.date !== depois.date || antes.time !== depois.time) return this.deAgenda("remarcou", depois, path);

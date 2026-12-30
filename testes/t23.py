@@ -4,7 +4,7 @@ import subprocess,shutil,datetime as D
 H=D.datetime.now(D.timezone(D.timedelta(hours=-3))).date();P=[];shutil.rmtree('/tmp/dop',ignore_errors=True);shutil.rmtree('/tmp/perfil',ignore_errors=True)
 def liga(a): [y.terminate() for y in P];time.sleep(1);P.append(subprocess.Popen(['node','srvq.mjs',a],stdout=open('/tmp/q.log','w'),stderr=subprocess.STDOUT));time.sleep(7)
 try:
-  liga('out/v27.js')
+  liga('out/v28.js')
   with sync_playwright() as p:
     c=p.chromium.launch_persistent_context('/tmp/perfil',viewport={'width':1100,'height':700},locale='pt-BR',timezone_id='America/Sao_Paulo');g=c.pages[0];g.goto(U+'/#c='+C);g.wait_for_timeout(2500)
     if g.is_visible('#dc'): g.select_option('#c-me','a');g.click('#fc .go');g.wait_for_timeout(400)

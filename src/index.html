@@ -44,9 +44,11 @@ nav b{font-size:13px;line-height:20px;min-width:20px;padding:0 5px;text-align:ce
 #esc button{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:start;min-height:52px;padding:4px 12px}#esc button:hover{background:var(--bg)}#esc [aria-checked=true]{background:var(--wall);font-weight:700}#esc .par{display:flex;width:54px;justify-content:center;flex:none}#esc svg{width:36px;height:36px}#esc svg+svg{margin-left:-15px}#esc hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 6px;font-weight:500}.ds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ds button{padding:0;min-height:44px;font-size:15px}.ds.tres{grid-template-columns:repeat(3,1fr);gap:8px}.ds [aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on);font-weight:700}
 #qdp{position:fixed;inset:auto;margin:0;width:min(330px,calc(100% - 16px));border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 14px 34px #0003;padding:16px}#qdp:popover-open{display:grid;gap:14px}#qdp label{display:grid;gap:4px;font-weight:500}
-#qd{display:flex;align-items:center;gap:8px}#qd svg{width:20px;height:20px;fill:none;stroke:var(--wood);stroke-width:1.8}#t-dica:empty{display:none}#t-dica.erro{color:var(--late);font-weight:700}
+#qd{display:flex;align-items:center;gap:8px}#qd svg{width:20px;height:20px;fill:none;stroke:var(--wood);stroke-width:1.8}.chk{display:flex!important;align-items:center;gap:12px}.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--green)}#t-dica:empty,.erro:empty{display:none}.erro{color:var(--late);font-weight:700}.ds.dois{grid-template-columns:repeat(2,1fr);gap:8px}.ds.dois button{padding:8px}.ds.alto button{display:grid;justify-items:center;gap:6px;padding:12px 6px;line-height:1.25}#t-dica.erro{color:var(--late);font-weight:700}
 .lixo{flex:none;width:40px;min-height:44px;padding:8px;border:0;color:var(--soft)}.lixo svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.lixo:hover{color:var(--late)}
 .pv{flex:none;width:44px;text-align:center;font-size:22px;color:var(--wood)}.gr .t svg{width:16px;height:16px;margin:0 3px 0 -2px;vertical-align:-3px}
+#gente .cs svg{width:64px}#gente .cs b{left:calc(50% + 20px)}.bate{transform-box:fill-box;transform-origin:center;animation:bate 1.6s ease-in-out infinite}@keyframes bate{0%,60%,100%{transform:scale(1)}20%{transform:scale(1.18)}35%{transform:scale(.96)}}
+.par{display:flex;align-items:center}.par svg{width:44px;height:44px}.par .seta2{width:16px;height:16px;margin:0 -1px}.par.um svg{width:88px;height:58px}
 #cal{display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--ink);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}#cal[aria-current]{border-color:var(--wood);font-weight:700}
 #cal svg{width:28px;height:28px;fill:none;stroke:var(--wood);stroke-width:1.7;stroke-linecap:round}
 </style>
@@ -131,6 +133,30 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 6px;font-wei
 <section class="dia"><h3 id="g-dia"></h3><div class="act"><button class="go" id="g-ev">Compromisso</button><button id="g-ta">Tarefa neste dia</button></div><div id="g-lista"></div></section></div>
 </main>
 
+<main id="casal" class="w" hidden>
+<style>
+.capa{position:relative;display:flex;align-items:center;gap:26px;background:var(--wall);border-radius:16px;padding:22px 28px;margin-top:24px;overflow:hidden}.capa .grande{width:200px;height:auto;flex:none}.capa p{font-size:18px;margin-top:4px}
+#d-ind{position:absolute;right:12px;bottom:8px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;font-size:14px;color:var(--ink);opacity:.72;text-decoration:none;border-radius:8px}#d-ind:hover,#d-ind:focus-visible{opacity:1;text-decoration:underline}#d-ind svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#d-ind i{width:7px;height:7px;border-radius:50%;background:var(--wood)}
+#casal h3{margin:28px 0 12px}#d-ideias{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}#d-ideias button{display:grid;justify-items:center;gap:8px;padding:16px 8px;background:var(--card);font-weight:500;line-height:1.2;align-content:start}#d-ideias button:hover{border-color:var(--wood)}
+.djs{list-style:none;margin:0;padding:0;display:grid;gap:12px}.dj{display:flex;align-items:flex-start;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.dj>div{flex:1}.dj>.par{flex:none;width:104px;justify-content:center}#casal .dj h3{margin:0 0 2px}.dj .act{justify-content:flex-start;margin-top:12px}.dj .rec{font-style:italic}.dj .sim{color:var(--late)}.dj.feito{opacity:.8}#casal details{margin:24px 0}#casal details .djs{margin-top:12px}#d-lista{padding-bottom:40px}
+@media(max-width:700px){#d-ideias{grid-template-columns:repeat(2,1fr)}#d-ideias button{grid-template-columns:32px 1fr;justify-items:start;align-items:center;text-align:start;padding:10px 12px;min-height:60px}#d-ideias .ic{width:30px;height:30px}.capa{gap:16px;padding:18px 16px 44px}.capa .grande{width:128px}.dj{gap:12px;padding:14px 12px}.dj>.par{width:auto;flex-direction:column}.dj>.par .seta2{margin:-3px 0}.par.um svg{width:66px;height:44px}}
+@media(max-width:340px){#d-ideias button{font-size:15px;padding:8px}}
+@media(max-width:400px){#mn{gap:4px}#gente a{min-width:58px;padding-inline:2px}#gente .cs svg{width:58px}#cal{padding:0 10px}}
+</style>
+<div class="capa"><span id="d-rosto"></span><div><h2>Casal</h2><p id="d-sub"></p></div><a href="#individual" id="d-ind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>individual<i hidden></i></a></div>
+<h3>Fazer um desejo</h3><div id="d-ideias"></div><div id="d-lista"></div>
+</main>
+
+<main id="individual" class="w" hidden>
+<style>#individual .top svg{width:72px;height:72px;flex:none}#individual .volta{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);margin-top:12px}#i-lista{padding-bottom:40px}#i-lista h3{margin-top:28px}
+#lemb{position:fixed;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:14px;box-shadow:0 14px 34px #0004;padding:16px 16px 12px 18px;animation:sobe .3s ease-out}@keyframes sobe{from{opacity:0;transform:translate(-50%,20px)}}
+#lemb ul{list-style:none;margin:8px 0;padding:0}#lemb li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--line)}#lemb .act{display:flex;gap:8px;justify-content:flex-end}#lemb a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink)}</style>
+<a href="#casal" class="volta">Voltar para o Casal</a>
+<div class="top"><svg id="i-rosto" viewBox="0 0 64 64" aria-hidden="true"></svg><div><h2>Meus cuidados</h2><p class="soft" id="i-sub"></p></div></div>
+<button class="go" id="i-novo">Adicionar cuidado</button><div id="i-lista"></div>
+</main>
+<aside id="lemb" aria-labelledby="l-tit" hidden><h3 id="l-tit"></h3><ul id="l-lista"></ul><div class="act"><a href="#individual">Ver todos</a><button data-kf="1">Fechar</button></div></aside>
+
 <main id="room" class="w" hidden>
 <style>
 .top{display:flex;align-items:center;gap:16px;padding-block:32px 20px}.top .ic{width:52px;height:52px}.top div{flex:1}
@@ -172,6 +198,18 @@ dialog form{display:grid;gap:16px}dialog label{display:grid;gap:4px;font-weight:
 <div class="two"><label><span id="t-duel">Para quando</span><input id="t-due" type="date"></label><label>Lembrete às<input id="t-time" type="time"></label></div>
 <label>Quem faz<select id="t-who"></select></label>
 <p class="soft" id="t-dica" role="status"></p>
+<div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
+<dialog id="dw" aria-labelledby="dwt"><form id="fw"><h3 id="dwt"></h3>
+<div id="w-livre"><label>Qual é o desejo<input id="w-title" maxlength="80"></label><div class="ds dois" style="margin-top:12px"><button type="button" data-t="juntos">Para os dois</button><button type="button" data-t="faz">Um faz para o outro</button></div></div>
+<fieldset id="w-par"><legend>Quem faz e quem recebe</legend><div class="ds dois alto" id="w-quem"></div><p class="erro" id="w-erro" role="alert"></p></fieldset>
+<label>Recadinho, se quiser<input id="w-note" maxlength="160"></label>
+<label class="chk"><input type="checkbox" id="w-disc"><span>Aviso discreto: a notificação não mostra qual é o desejo</span></label>
+<div class="act"><button type="button" class="x">Cancelar</button><button class="go" id="w-manda"></button></div></form></dialog>
+<dialog id="dk" aria-labelledby="dkt"><form id="fk"><h3 id="dkt"></h3>
+<label>O que cuidar<input id="k-title" required maxlength="80"></label>
+<label>Repetir<select id="k-rep"><option value="0">Não repete</option><option value="1">Todo dia</option><option value="2">A cada 2 dias</option><option value="7">Toda semana</option><option value="15">A cada 15 dias</option><option value="30">A cada 30 dias</option></select></label>
+<fieldset id="l-ksem"><legend>Em quais dias</legend><div class="ds" id="k-sem"></div></fieldset>
+<label><span id="k-duel">A partir de</span><input id="k-due" type="date"></label><p class="erro" id="k-dica" role="alert"></p>
 <div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
 <dialog id="de" aria-labelledby="det"><form id="fe"><h3 id="det">Compromisso</h3>
 <label>O que é<input id="e-title" required maxlength="120" placeholder="Dentista, aniversário, visita"></label>

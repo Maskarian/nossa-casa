@@ -1,10 +1,10 @@
 {
-  "versao": "2.8",
-  "servidor": 9,
+  "versao": "2.9",
+  "servidor": 10,
   "minimo": "2.7",
   "novidades": [
-    "A planta do casal agora cresce como uma jiboia-dourada, com ramos soltos que balançam de leve.",
-    "A descrição ganhou uma janela, e a jiboia vai se enrolando na moldura a cada rega no prazo.",
-    "As miniaturas das plantas chamadas Jiboia também crescem como jiboia."
+    "As carinhas agora são desenhos de vocês dois, no estilo do app.",
+    "Nova aba Casal, ao lado das carinhas: façam desejos sem data, como massagem, banho juntos ou tempo ao ar livre. O outro recebe o aviso.",
+    "No canto da aba Casal, o botão individual guarda os cuidados pessoais de cada um. Só você vê os seus, e os lembretes aparecem na tela ao abrir o app."
   ]
 }
