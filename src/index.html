@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa casa</title>
+<link rel="icon" href="/icone.png"><link rel="apple-touch-icon" href="/icone.png"><link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#c3c9ae">
+<style>
+@font-face{font-family:Karla;src:url(/karla.woff2);font-weight:200 800}@font-face{font-family:Rokkitt;src:url(/rokkitt.woff2);font-weight:100 900}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#1b1d17);--card:light-dark(#fff,#262920);--ink:light-dark(#2b2720,#efece2);--soft:light-dark(#655e51,#b5b09f);--line:light-dark(#ddd7c9,#3b3f32);--green:light-dark(#3f5b3a,#a9c496);--on:light-dark(#fff,#1b1d17);--wood:light-dark(#8f5427,#dda06b);--late:light-dark(#a5371b,#f0977c);
+--wall:light-dark(#c3c9ae,#39422f);--wall2:light-dark(#b3ba9c,#303828);--floor:light-dark(#b98a5c,#5d4329);--floor2:light-dark(#a87a4e,#503922);--sky:light-dark(#dcebea,#1f2f47);--sky2:light-dark(#f7ecd2,#3f4c66);--hill:light-dark(#93ab86,#26382f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rokkitt,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,52px)}h2{font-size:36px}h3{font-size:22px}p{margin:0}
+.w{max-width:980px;margin:auto;padding-inline:20px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer;border:1px solid var(--line);background:none;padding:8px 16px}
+input,select{width:100%;border:1px solid var(--line);background:var(--card);padding:8px 12px}
+.go{background:var(--green);color:var(--on);border-color:transparent;font-weight:700}
+:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+[hidden]{display:none!important}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:stretch;min-height:70px;--vaso:light-dark(#40584f,#6d9389)}
+nav b{font-size:13px;line-height:20px;min-width:20px;padding:0 5px;text-align:center;border-radius:10px;background:var(--wood);color:var(--on)}
+#mn{position:relative;border:0;border-radius:0;padding:4px 18px 4px 12px;display:flex;align-items:center;gap:8px}
+#mn svg{width:52px;height:56px;overflow:visible}#mn b{position:absolute;left:46px;top:35px;border:2px solid var(--bg);line-height:19px}
+#mn .fe,#mn .fd{transform-origin:30px 40px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}#mn .seta{fill:none;stroke:var(--soft);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:14px;height:14px;transition:transform .25s}
+#mn:hover .fe,#mn[aria-expanded=true] .fe{transform:rotate(-13deg)}#mn:hover .fd,#mn[aria-expanded=true] .fd{transform:rotate(13deg)}#mn[aria-expanded=true] .seta{transform:rotate(180deg)}
+#menu{position:absolute;left:8px;top:calc(100% + 6px);width:min(310px,calc(100vw - 16px));max-height:calc(100vh - 90px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px #0003;padding:8px;transform-origin:40px 0;animation:desce .24s ease-out}
+@keyframes desce{from{opacity:0;transform:translateY(-12px) scaleY(.9)}}
+#menu a{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+#menu a:hover{background:var(--bg)}#menu a[aria-current]{background:var(--wall);font-weight:700}#menu span{flex:1}#menu .ic{width:28px;height:28px}
+#gente{display:flex;align-items:stretch;margin-right:auto}#gente a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:66px;padding:4px 6px 2px;color:var(--ink);text-decoration:none;font-size:13px;line-height:16px;font-weight:500;border-bottom:3px solid transparent}
+#gente a[aria-current]{border-color:var(--wood);font-weight:700}#gente svg{width:42px;height:42px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#gente a:hover svg{transform:rotate(-5deg) scale(1.06)}#gente b{position:absolute;top:3px;left:calc(50% + 11px);border:2px solid var(--bg);line-height:18px}
+#gente span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quem{flex:none;display:flex;align-items:center;justify-content:center;min-width:52px;padding:2px 4px;border-color:transparent;border-radius:22px}.quem:hover{border-color:var(--line)}.quem svg{width:36px;height:36px}.quem svg+svg{margin-left:-15px}.quem i{font-style:normal;color:var(--wood);font-weight:700;margin-left:1px}
+#esc{position:fixed;inset:auto;margin:0;width:250px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 14px 34px #0003;padding:8px}
+#esc button{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:start;min-height:52px;padding:4px 12px}#esc button:hover{background:var(--bg)}#esc [aria-checked=true]{background:var(--wall);font-weight:700}#esc .par{display:flex;width:54px;justify-content:center;flex:none}#esc svg{width:36px;height:36px}#esc svg+svg{margin-left:-15px}#esc hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 6px;font-weight:500}.ds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ds button{padding:0;min-height:44px;font-size:15px}.ds.tres{grid-template-columns:repeat(3,1fr);gap:8px}.ds [aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on);font-weight:700}
+#qdp{position:fixed;inset:auto;margin:0;width:min(330px,calc(100% - 16px));border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 14px 34px #0003;padding:16px}#qdp:popover-open{display:grid;gap:14px}#qdp label{display:grid;gap:4px;font-weight:500}
+#qd{display:flex;align-items:center;gap:8px}#qd svg{width:20px;height:20px;fill:none;stroke:var(--wood);stroke-width:1.8}#t-dica:empty{display:none}#t-dica.erro{color:var(--late);font-weight:700}
+.lixo{flex:none;width:40px;min-height:44px;padding:8px;border:0;color:var(--soft)}.lixo svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.lixo:hover{color:var(--late)}
+.pv{flex:none;width:44px;text-align:center;font-size:22px;color:var(--wood)}.gr .t svg{width:16px;height:16px;margin:0 3px 0 -2px;vertical-align:-3px}
+#cal{display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--ink);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}#cal[aria-current]{border-color:var(--wood);font-weight:700}
+#cal svg{width:28px;height:28px;fill:none;stroke:var(--wood);stroke-width:1.7;stroke-linecap:round}
+</style>
+<style>#st{background:var(--wood);color:var(--on);text-align:center;font-size:15px;padding:6px 16px}</style><p id="st" role="status" hidden></p>
+<nav aria-label="Principal"><button id="mn" aria-expanded="false" aria-controls="menu" aria-label="Cômodos"><svg viewBox="0 0 60 64" aria-hidden="true"><ellipse cx="30" cy="61" rx="15" ry="2.5" fill="#0002"/><g class="fe"><path d="M30 41C12 36 6 20 12 5 26 10 34 24 30 41Z" fill="#6d9457"/><path d="M30 41C26 28 20 17 13 8" stroke="#0003" stroke-width="1.5" fill="none"/></g><g class="fd"><path d="M30 41C24 24 32 8 47 2 54 17 48 34 30 41Z" fill="#5c7f4b"/><path d="M30 41C34 27 40 14 46 5" stroke="#0003" stroke-width="1.5" fill="none"/></g><path d="M20 37H40C48 47 45 56 40 61H20C15 56 12 47 20 37Z" fill="var(--vaso)"/><path d="M33 37H40C48 47 45 56 40 61H34C40 55 40 46 33 37Z" fill="#0002"/><rect x="18.5" y="35" width="23" height="4.5" rx="2" fill="var(--vaso)"/><path d="M20 39.5H40" stroke="#0003"/></svg><b hidden></b><svg class="seta" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5"/></svg></button><div id="menu" hidden><div id="tabs"></div></div><div id="gente"></div><a href="#agenda" id="cal" aria-label="Agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8 3v4M16 3v4"/></svg><span>Agenda</span><b hidden></b></a></nav>
+
+<main id="home">
+<style>
+.hero{background:var(--wall);text-align:center;padding-top:clamp(24px,4vw,40px)}
+.hero p{margin-top:8px;font-size:18px}
+.hero svg{display:block;width:100%;height:clamp(320px,46.7vw,640px);margin-top:8px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 40px;padding-block:28px}
+.rooms a{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.rooms span{flex:1}.rooms small{display:block;font-size:15px;color:var(--soft)}
+.ic{width:36px;height:36px;flex:none;fill:none;stroke:var(--wood);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:40px}
+</style>
+<section class="hero">
+<h1>Nossa casa</h1><p id="resumo">Tarefas e plantas, cuidadas a dois.</p>
+<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Desenho de uma sala moderna e rústica com sofá, janela e muitas plantas">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+<g id="lf"><path d="M0 0C-26-18-28-56 0-88 28-56 26-18 0 0Z"/><path d="M0 0V-80" stroke="#0003" stroke-width="2" fill="none"/></g>
+<g id="mo"><path d="M0 0C-16 8-46 2-54-22L-34-26-60-38C-60-56-50-70-42-76L-28-56-32-86C-18-98-6-102 0-104 6-102 18-98 32-86L28-56 42-76C50-70 60-56 60-38L34-26 54-22C46 2 16 8 0 0Z"/><path d="M0 0V-92" stroke="#0003" stroke-width="3" fill="none"/></g>
+<g id="sw"><path d="M-9 0C-16-50-10-110 0-150 12-110 16-50 9 0Z"/><path d="M0 0C-3-50-2-100 0-140" stroke="#dcd48a" stroke-width="3" fill="none" opacity=".6"/></g>
+<g id="vine" fill="none" stroke="#5c7f4b" stroke-width="3"><path d="M0 0C-8 40 10 70 0 120"/><g fill="#6d9457" stroke="none"><ellipse cx="-10" cy="22" rx="12" ry="8" transform="rotate(30 -10 22)"/><ellipse cx="10" cy="44" rx="12" ry="8" transform="rotate(-30 10 44)"/><ellipse cx="-6" cy="68" rx="12" ry="8" transform="rotate(30 -6 68)"/><ellipse cx="13" cy="90" rx="11" ry="7" transform="rotate(-30 13 90)"/><ellipse cx="0" cy="120" rx="8" ry="11"/></g></g>
+</defs>
+<rect width="1200" height="430" fill="var(--wall)"/>
+<rect y="430" width="1200" height="130" fill="var(--floor)"/><path d="M0 462H1200M0 502H1200M210 430V462M640 430V462M1010 430V462M90 462V502M430 462V502M860 462V502M250 502V560M700 502V560M1080 502V560" stroke="var(--floor2)" stroke-width="3"/><rect y="418" width="1200" height="12" fill="#7d5532"/>
+<!-- janela -->
+<rect x="318" y="38" width="236" height="250" rx="4" fill="#7d5532"/><rect x="330" y="50" width="212" height="226" fill="url(#sk)"/><circle cx="486" cy="104" r="22" fill="#f6d58a"/><path d="M330 222C380 176 430 206 470 190S530 196 542 184V276H330Z" fill="var(--hill)"/><path d="M330 250C390 222 460 262 542 232V276H330Z" fill="#6d8a5e"/><path d="M436 50V276M330 162H542" stroke="#7d5532" stroke-width="8"/><rect x="306" y="284" width="260" height="14" rx="3" fill="#94683f"/>
+<g transform="translate(350 284)"><g fill="#5c7f4b"><use href="#lf" transform="rotate(-28)scale(.55)"/><use href="#lf" transform="scale(.7)"/><use href="#lf" transform="rotate(30)scale(.55)"/></g><path d="M-18-10H18L13 0H-13Z" fill="#c46f43"/></g>
+<!-- prateleira -->
+<rect x="620" y="176" width="260" height="13" rx="3" fill="#94683f"/><path d="M650 189V206M850 189V206" stroke="#3a332b" stroke-width="5"/>
+<g transform="translate(662 150)"><g fill="#456a3f"><use href="#lf" transform="rotate(-40)scale(.6)"/><use href="#lf" transform="rotate(38)scale(.6)"/></g><use href="#lf" transform="scale(.78)" fill="#6d9457"/><path d="M-20 0H20L15 26H-15Z" fill="#efe7d6"/></g>
+<path d="M716 116h13v60h-13zM731 126h11v50h-11z" fill="#c46f43"/><path d="M744 120h14v56h-14z" fill="#d9a441"/><path d="M760 176l9-52 11 2-8 50z" fill="#40584f"/>
+<use href="#vine" x="818" y="160"/><use href="#vine" transform="translate(842 160)scale(-1 .8)"/><path d="M806 146H854L847 176H813Z" fill="#b9633a"/><ellipse cx="830" cy="146" rx="28" ry="12" fill="#5c7f4b"/>
+<!-- pendente -->
+<path d="M262 0V70M262 0 236 84M262 0 288 84" stroke="#d8c7a4" stroke-width="3" fill="none"/><use href="#vine" x="236" y="100"/><use href="#vine" transform="translate(262 108)scale(1 1.35)"/><use href="#vine" transform="translate(288 100)scale(-1 1)"/><path d="M228 84H296C296 118 280 128 262 128S228 118 228 84Z" fill="#efe7d6"/><ellipse cx="262" cy="84" rx="38" ry="14" fill="#5c7f4b"/>
+<!-- luminária -->
+<path d="M940 446V170C940 120 900 116 880 128" stroke="#3a332b" stroke-width="6" fill="none"/><ellipse cx="940" cy="448" rx="34" ry="7" fill="#3a332b"/><path d="M880 214h60l14 0" stroke="none" fill="none"/><path d="M850 156C852 122 908 122 910 156Z" fill="#d9a441"/>
+<!-- tapete e sofá -->
+<ellipse cx="600" cy="508" rx="350" ry="42" fill="#e9dfc9"/><ellipse cx="600" cy="508" rx="318" ry="33" fill="none" stroke="#c46f43" stroke-width="4" stroke-dasharray="16 10"/>
+<ellipse cx="600" cy="466" rx="270" ry="10" fill="#0002"/><path d="M390 440V466M810 440V466" stroke="#6b4527" stroke-width="12"/>
+<rect x="378" y="286" width="444" height="130" rx="26" fill="#ded3bd"/><path d="M600 296V380" stroke="#c7b99d" stroke-width="4"/>
+<rect x="372" y="374" width="456" height="70" rx="16" fill="#efe7d6"/><path d="M600 376V430M372 430H828" stroke="#cfc2a8" stroke-width="4"/>
+<rect x="344" y="334" width="58" height="112" rx="24" fill="#e6dcc8"/><rect x="798" y="334" width="58" height="112" rx="24" fill="#d3c6ac"/>
+<rect x="420" y="314" width="76" height="70" rx="12" fill="#c46f43" transform="rotate(-9 458 349)"/><rect x="484" y="322" width="64" height="60" rx="12" fill="#5c7f4b" transform="rotate(7 516 352)"/><rect x="704" y="316" width="74" height="68" rx="12" fill="#d9a441" transform="rotate(8 741 350)"/>
+<path d="M640 376C670 368 690 372 700 378V452C680 458 660 458 640 452Z" fill="#8d9a72"/><path d="M640 440H700M640 426H700" stroke="#efe7d6" stroke-width="3"/>
+<!-- mesa -->
+<path d="M520 500 508 540M680 500 692 540" stroke="#5a3a20" stroke-width="9"/><path d="M492 484C520 474 690 474 710 484S704 506 600 506 474 496 492 484Z" fill="#94683f"/><ellipse cx="600" cy="486" rx="106" ry="11" fill="#b57e4b"/><ellipse cx="600" cy="486" rx="62" ry="6" fill="none" stroke="#94683f" stroke-width="2"/>
+<g transform="translate(568 464)"><g fill="#6d9457"><use href="#lf" transform="rotate(-24)scale(.42)"/><use href="#lf" transform="rotate(22)scale(.48)"/></g><path d="M-10 0H10C18 10 12 22 8 22H-8C-12 22-18 10-10 0Z" fill="#40584f"/></g><path d="M626 470h26v14a6 6 0 0 1-6 6h-14a6 6 0 0 1-6-6zM652 474c10 0 10 10 0 10" fill="#efe7d6" stroke="#cfc2a8" stroke-width="2"/>
+<!-- monstera -->
+<g transform="translate(898 420)"><g stroke="#456a3f" stroke-width="6" fill="none"><path d="M0 10C-10-50-40-70-58-84M0 10C0-60 6-110 4-140M0 10C10-40 50-60 74-78"/></g><use href="#mo" transform="translate(-50-70)rotate(-46)scale(.95)" fill="#456a3f"/><use href="#mo" transform="translate(66-66)rotate(50)" fill="#3a5a38"/><use href="#mo" transform="translate(4-124)scale(1.05)" fill="#5c7f4b"/><use href="#mo" transform="translate(-8-30)rotate(-14)scale(.75)" fill="#6d9457"/><path d="M-46 0H46L34 74H-34Z" fill="#c46f43"/><path d="M14 0H46L34 74H10Z" fill="#0002"/><rect x="-51" y="-8" width="102" height="18" rx="4" fill="#d07d50"/></g>
+<!-- espada-de-são-jorge -->
+<g transform="translate(262 424)"><use href="#sw" transform="rotate(-20)scale(.95)" fill="#456a3f"/><use href="#sw" transform="rotate(18)" fill="#3a5a38"/><use href="#sw" transform="rotate(-7)scale(1.15)" fill="#5c7f4b"/><use href="#sw" transform="rotate(7)scale(.9)" fill="#6d9457"/><path d="M-30 58-36 86M30 58 36 86" stroke="#6b4527" stroke-width="7"/><path d="M-42-6H42L36 60H-36Z" fill="#efe7d6"/><path d="M12-6H42L36 60H10Z" fill="#0001"/></g>
+<!-- laterais -->
+<g transform="translate(1080 440)"><path d="M0 0C-6-90 6-170 0-250" stroke="#6b4527" stroke-width="9" fill="none"/><g fill="#456a3f"><use href="#lf" transform="translate(0-120)rotate(-62)"/><use href="#lf" transform="translate(0-140)rotate(58)"/><use href="#lf" transform="translate(0-190)rotate(-50)scale(1.1)"/></g><g fill="#5c7f4b"><use href="#lf" transform="translate(0-210)rotate(46)scale(1.1)"/><use href="#lf" transform="translate(0-240)rotate(-22)scale(1.1)"/><use href="#lf" transform="translate(0-244)rotate(14)scale(1.2)"/></g><path d="M-48-10H48V60H-48Z" fill="#b57e4b"/><path d="M-48 8H48M-48 26H48M-48 44H48" stroke="#94683f" stroke-width="4"/></g>
+<g transform="translate(96 450)"><g fill="#5c7f4b"><use href="#lf" transform="rotate(-58)scale(1.5)"/><use href="#lf" transform="rotate(56)scale(1.5)"/><use href="#lf" transform="rotate(-28)scale(2.1)"/></g><g fill="#456a3f"><use href="#lf" transform="rotate(26)scale(2.1)"/><use href="#lf" transform="scale(2.5)"/></g><path d="M-44-6H44L32 62H-32Z" fill="#40584f"/></g>
+</svg></section>
+<div class="w"><div class="rooms" id="rooms"></div>
+<div class="foot"><p class="soft"><span id="quem"></span> <small>Versão __VERSAO__</small></p><div class="act"><button id="inst" class="go" hidden>Instalar neste aparelho</button><button id="atu" hidden>Procurar atualização</button><button id="av">Avisos</button><button id="rede">Convidar</button><button id="cfg">Nomes de vocês</button></div></div></div>
+</main>
+
+<main id="agenda" class="w" hidden>
+<style>
+#agenda{padding-block:24px 48px;max-width:1160px}
+.ag{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.mes{display:flex;align-items:center;gap:8px;margin-bottom:12px}.mes h2{flex:1;font-size:30px}.mes button{padding:8px 14px}
+.sem,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.sem span{text-align:center;font-size:14px;color:var(--soft);padding-bottom:4px}
+.gr button{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:92px;padding:6px;border-radius:8px;background:var(--card);text-align:start;overflow:hidden}
+.gr i{font-style:normal;font-weight:700;font-size:15px;line-height:24px;width:24px;text-align:center;border-radius:12px}
+.gr .fora{background:none;color:var(--soft)}.gr .hj i{background:var(--green);color:var(--on)}.gr [aria-pressed=true]{outline:2px solid var(--wood);outline-offset:-1px}
+.gr span{font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:0 5px}
+.gr .c{background:var(--wood);color:var(--on)}.gr .t{border:1px solid var(--green);line-height:17px}.gr .f{text-decoration:line-through;opacity:.6}.gr small{font-size:13px;color:var(--soft);padding-left:5px}
+.dia .act{justify-content:flex-start;margin:12px 0 4px}.dia h3{margin-top:4px}.dia time{flex:none;width:54px;font-weight:700;color:var(--wood);text-align:center;font-size:16px}.dia .list{margin-bottom:20px}.dia .empty{padding:12px 0}
+@media(max-width:860px){.ag{grid-template-columns:minmax(0,1fr);gap:20px}.gr button{min-height:52px;align-items:center;padding:4px 2px}.gr span{width:7px;height:7px;padding:0;font-size:0;border-radius:4px;flex:none}.gr small,.gr .t svg{display:none}.gr div{display:flex;gap:3px;justify-content:center}}
+@media(min-width:861px){.gr div{display:contents}}
+</style>
+<div class="ag"><section aria-label="Calendário"><div class="mes"><h2 id="g-mes" aria-live="polite"></h2><button id="g-hoje">Hoje</button><button id="g-ant" aria-label="Mês anterior">‹</button><button id="g-prox" aria-label="Próximo mês">›</button></div>
+<div class="sem" aria-hidden="true"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div><div class="gr" id="g-gr"></div></section>
+<section class="dia"><h3 id="g-dia"></h3><div class="act"><button class="go" id="g-ev">Compromisso</button><button id="g-ta">Tarefa neste dia</button></div><div id="g-lista"></div></section></div>
+</main>
+
+<main id="room" class="w" hidden>
+<style>
+.top{display:flex;align-items:center;gap:16px;padding-block:32px 20px}.top .ic{width:52px;height:52px}.top div{flex:1}
+#quick{display:flex;flex-wrap:wrap;gap:8px}#quick #q{flex:1 1 280px}#quick #qr{flex:0 1 190px;width:auto}#quick .quem{border-color:var(--line)}#rcara{width:84px;height:84px;flex:none}
+#filtro{width:auto;margin-top:16px}
+.list{list-style:none;margin:8px 0 28px;padding:0}
+.list li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+.ck{flex:none;width:44px;height:44px;padding:8px;border:0}.ck i{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--green);border-radius:8px}
+.ck svg{width:18px;fill:none;stroke:var(--on);stroke-width:3;opacity:0}.ok .ck i{background:var(--green)}.ok .ck svg{opacity:1}
+.ed{flex:1;text-align:start;border:0;padding:6px 0;overflow-wrap:anywhere}.ed small{display:block;font-size:15px;color:var(--soft)}.ok .ed span{text-decoration:line-through;color:var(--soft)}
+.ed .late{color:var(--late);font-weight:700}
+.empty{padding:28px 0;color:var(--soft)}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 48px}.ideas button{border-style:dashed}
+summary{min-height:44px;cursor:pointer;font-weight:700;padding-block:8px}
+@media(max-width:560px){#quick .go{flex:1 0 auto}#quick button{padding-inline:10px}.list li{gap:6px}.lixo{width:34px;padding:4px}#quick #q,#quick #qr{flex:1 1 100%}#cal span{display:none}#mn{padding:4px 8px 4px 8px}}
+</style>
+<div class="top"><svg class="ic" viewBox="0 0 24 24" id="ricon"></svg><svg id="rcara" viewBox="0 0 64 64" aria-hidden="true" hidden></svg><div><h2 id="rname"></h2><p class="soft" id="rsub"></p></div></div>
+<form id="quick"><input id="q" maxlength="120" autocomplete="off" aria-label="Nova tarefa" placeholder="Nova tarefa"><select id="qr" aria-label="Cômodo da tarefa" hidden></select><button type="button" class="quem" id="qw"></button><button type="button" id="qd" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 10.5h16M8 4v4M16 4v4"/></svg><span></span></button><button class="go">Adicionar</button><button type="button" id="mais">Com detalhes</button></form>
+<button class="go" id="novap">Adicionar planta</button>
+<select id="filtro" aria-label="Mostrar tarefas de"></select>
+<section id="jardim" hidden></section>
+<div id="lista"></div>
+</main>
+
+<style>
+dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:24px}
+dialog::backdrop{background:#1b1d17aa}
+dialog form{display:grid;gap:16px}dialog label{display:grid;gap:4px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}form>.act{position:sticky;bottom:-24px;margin:0 -24px -24px;padding:12px 24px 24px;background:var(--card)}@media(max-width:420px){form>.act button{padding-inline:10px}}.act .del{margin-inline-end:auto;color:var(--late)}
+#toast{border:0;position:fixed;z-index:9;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;background:#2b2720;color:#fff;border-radius:10px;padding:8px 16px;min-height:48px}
+#toast button{border:0;color:#f0c987;font-weight:700}
+</style>
+<dialog id="dt" aria-labelledby="dtt"><form id="ft"><h3 id="dtt">Tarefa</h3>
+<label>O que fazer<input id="t-title" required maxlength="120"></label>
+<label>Cômodo<select id="t-room"></select></label>
+<label>Repetir<select id="t-rep"><option value="0">Não repete</option><option value="1">Todo dia</option><option value="2">A cada 2 dias</option><option value="7">Toda semana</option><option value="15">A cada 15 dias</option><option value="30">A cada 30 dias</option></select></label>
+<fieldset id="l-sem"><legend>Em quais dias</legend><div class="ds" id="t-sem"></div></fieldset>
+<div class="two"><label><span id="t-duel">Para quando</span><input id="t-due" type="date"></label><label>Lembrete às<input id="t-time" type="time"></label></div>
+<label>Quem faz<select id="t-who"></select></label>
+<p class="soft" id="t-dica" role="status"></p>
+<div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
+<dialog id="de" aria-labelledby="det"><form id="fe"><h3 id="det">Compromisso</h3>
+<label>O que é<input id="e-title" required maxlength="120" placeholder="Dentista, aniversário, visita"></label>
+<div class="two"><label>Dia<input id="e-date" type="date" required></label><label>Horário<input id="e-time" type="time"></label></div>
+<label>De quem<select id="e-who"></select></label>
+<div class="two"><label>Lembrete<select id="e-lem"><option value="0">Na hora</option><option value="10">10 minutos antes</option><option value="30">30 minutos antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option><option value="1440">1 dia antes</option><option value="10080">1 semana antes</option><option value="-1">Sem lembrete</option></select></label><label>Repetir<select id="e-rep"><option value="">Não repete</option><option value="semana">Toda semana</option><option value="mes">Todo mês</option><option value="ano">Todo ano</option></select></label></div>
+<p class="soft" id="e-dica" role="status"></p>
+<label>Anotação<input id="e-note" maxlength="300" placeholder="Endereço, telefone, o que levar"></label>
+<div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
+<dialog id="dp" aria-labelledby="dpt"><form id="fp"><h3 id="dpt">Planta</h3>
+<div class="busca"><label>Nome da planta<input id="p-name" required maxlength="80" placeholder="Jiboia, samambaia, orquídea"></label><button type="button" id="p-busca">Buscar</button></div>
+<p id="p-info" role="status"></p>
+<label>Onde fica<select id="p-room"></select></label>
+<div class="two"><label>Regar a cada (dias)<input id="p-every" type="number" min="1" max="120" required></label><label>Hora do aviso<input id="p-time" type="time" required></label></div>
+<label>Última rega<input id="p-last" type="date" required></label>
+<label>Observação<input id="p-note" maxlength="160" placeholder="Luz, adubo, poda"></label>
+<div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
+<dialog id="dc" aria-labelledby="dct"><form id="fc"><h3 id="dct">Quem mora aqui</h3>
+<div class="two"><label>Primeira pessoa<input id="c-a" required maxlength="30"></label><label>Segunda pessoa<input id="c-b" required maxlength="30"></label></div>
+<label>Quem usa este aparelho<select id="c-me"><option value="">Escolha</option><option value="a">Primeira pessoa</option><option value="b">Segunda pessoa</option></select></label>
+<div class="act"><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
+<style>
+.qr svg{display:block;width:min(260px,100%);height:auto;margin:auto;border-radius:8px}
+
+#dr{max-height:calc(100% - 32px);overflow:auto}#dr section,.g{display:grid;gap:16px}
+</style>
+<dialog id="dr" aria-labelledby="drt"><section><h3 id="drt">Usar em outro aparelho</h3>
+<p><b>No computador:</b> instale o Nossa casa, escolha "Entrar com um convite" e cole o link.</p>
+<p><b>No celular Android:</b> leia o código com a câmera, abra no Chrome, toque nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".</p>
+<div class="qr" id="r-qr"></div>
+<p class="soft">Quem tiver este link vê e muda a lista. Envie só para quem mora com você.</p>
+<div class="act"><button id="r-copia" class="go">Copiar link</button><button class="x">Fechar</button></div></section></dialog>
+<dialog id="da" aria-labelledby="dat"><section class="g"><h3 id="dat">Avisos neste aparelho</h3>
+<p id="a-txt"></p><p class="soft">Chega aviso quando a outra pessoa conclui ou adiciona uma tarefa, ou rega uma planta. Os lembretes da agenda chegam na hora marcada. Às 9h, um resumo do dia, se houver algo.</p>
+<div class="act"><button id="a-off">Desligar</button><button id="a-teste">Enviar um teste</button><button class="go" id="a-on">Ligar avisos</button><button class="x">Fechar</button></div></section></dialog>
+<style>
+#jardim{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;background:var(--wall);border-radius:16px;padding:16px 24px 0;margin-bottom:20px;overflow:hidden}
+#jardim svg{display:block;width:100%;height:auto}#jardim>div{padding-bottom:16px}#jardim p{margin-top:6px}
+.barra{height:12px;border-radius:6px;background:var(--bg);margin:12px 0 8px;overflow:hidden}.barra i{display:block;height:100%;border-radius:6px;background:var(--green)}
+@media(max-width:560px){#jardim{grid-template-columns:116px minmax(0,1fr);gap:12px;padding:12px 14px 0}#jardim h3{font-size:20px}#jardim p{font-size:15px}}
+#novap{margin-bottom:16px}.two input,.two select{height:46px}
+.cresceu{transform-origin:50% 90%;animation:cresce 1.1s cubic-bezier(.3,1.5,.5,1)}@keyframes cresce{from{transform:scale(.86)}}
+.mini{flex:none;width:46px;height:54px}.selo{font-size:14px;color:var(--green);font-weight:700}
+#dg{width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;overflow:auto}
+#dg img{display:block;width:100%;height:clamp(150px,30vh,250px);object-fit:cover;background:var(--wall)}#g-c{padding:20px 24px 24px;display:grid;gap:14px}#g-c h3{font-size:30px}
+#g-c dl{display:grid;gap:12px;margin:0}#g-c dt{font-weight:700;color:var(--wood)}#g-c dd{margin:0}
+.prox{background:var(--bg);border-radius:10px;padding:12px 16px}.prox b{display:block}.fontes{font-size:15px}.fontes a{color:inherit}
+.hist{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:6px 0 0;padding:0}.hist li{font-size:14px;border:1px solid var(--line);border-radius:12px;padding:2px 10px}.hist .ok{border-color:var(--green)}
+.busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.gr .p{background:var(--green);color:var(--on)}
+#p-info:empty{display:none}#p-info{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:15px}
+</style>
+<dialog id="dg" aria-labelledby="g-nome"><img id="g-foto" alt="" hidden referrerpolicy="no-referrer"><div id="g-c"></div></dialog>
+<div id="qdp" popover="auto" role="dialog" aria-label="Quando fazer"><div class="ds tres"><button type="button" data-q="">Sem dia</button><button type="button" data-q="0">Hoje</button><button type="button" data-q="1">Amanhã</button></div>
+<label>Outra data<input type="date" id="qdd"></label><fieldset><legend>Ou toda semana, em</legend><div class="ds" id="qds"></div></fieldset><button type="button" class="go" id="qdok">Pronto</button></div>
+<div id="esc" popover="auto" role="menu" aria-label="Quem faz"></div>
+<div id="toast" role="status" popover="manual" hidden><span></span><button>Desfazer</button></div>
+
+<script src="/qr.js"></script><script src="/app.js"></script>
+</body>
+</html>

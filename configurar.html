@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configurar o Nossa casa</title><link rel="icon" href="/icone.png">
+<style>
+@font-face{font-family:Karla;src:url(/karla.woff2);font-weight:200 800}@font-face{font-family:Rokkitt;src:url(/rokkitt.woff2);font-weight:100 900}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#1b1d17);--card:light-dark(#fff,#262920);--ink:light-dark(#2b2720,#efece2);--soft:light-dark(#655e51,#b5b09f);--line:light-dark(#ddd7c9,#3b3f32);--green:light-dark(#3f5b3a,#a9c496);--on:light-dark(#fff,#1b1d17);--wall:light-dark(#c3c9ae,#39422f);--late:light-dark(#a5371b,#f0977c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Karla,system-ui,sans-serif}
+header{background:var(--wall);text-align:center;padding:32px 20px}header img{width:88px}h1,h2{font-family:Rokkitt,Georgia,serif;line-height:1.1;margin:0}h1{font-size:42px}h2{font-size:23px}
+main{max-width:640px;margin:auto;padding:28px 20px}section{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid var(--line)}section:last-of-type{border:0}p{margin:6px 0 12px}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;padding:8px 16px}button{cursor:pointer}input{width:100%;background:var(--card);margin-bottom:12px}
+.go{background:var(--green);color:var(--on);border-color:transparent;font-weight:700}.soft{color:var(--soft);font-size:16px}#erro{color:var(--late);font-weight:700}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}[hidden]{display:none!important}
+#roda{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--green);border-radius:50%;margin:20px auto;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#roda{animation-duration:6s}}
+.op{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.op button{text-align:start;background:var(--card);padding:20px;border-radius:12px}.op b{display:block;font:600 22px/1.15 Rokkitt,Georgia,serif;margin-bottom:6px}label.m{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px}label.m input{width:22px;height:22px;min-height:22px;flex:none;margin:2px 0 0;accent-color:var(--green)}ul{margin:12px 0;padding-left:22px}li{margin:6px 0}</style></head><body>
+<header><img src="/icone.png" alt=""><h1>Nossa casa</h1><p id="sub">Uma lista só, nos dois computadores e nos celulares.</p></header>
+<main>
+<p id="erro" role="alert" hidden></p>
+<div id="nova" hidden><section><h2 id="n-tit"></h2><ul id="n-lista"></ul><p class="soft" id="n-nota">Suas tarefas, plantas e o convite continuam os mesmos.</p>
+<button class="go" id="n-sim">Atualizar agora</button> <button class="go" id="n-pagina" data-l="pagina">Abrir a página do instalador</button> <button id="n-nao">Depois</button></section></div>
+<div id="emdia" hidden style="text-align:center"><h2 id="d-tit"></h2><p><button class="go" id="d-abrir">Abrir o Nossa casa</button> <button id="d-de-novo">Procurar de novo</button></p></div>
+<div id="escolha" class="op">
+<button id="e-entrar"><b>Entrar com um convite</b>A outra pessoa já criou a casa e me mandou o link.</button>
+<button id="e-criar"><b id="t-criar">Criar a nossa casa</b><span id="d-criar">Só uma pessoa faz isto, uma vez. Depois é só convidar a outra.</span></button>
+</div>
+<div id="entrar" hidden><section><h2>Cole o convite</h2><p>É o link que aparece no botão <b>Convidar</b>, no aplicativo de quem criou a casa. Você não precisa de conta nem de chave.</p>
+<form id="fe"><input id="convite" autocomplete="off" spellcheck="false" aria-label="Link do convite" placeholder="https://…" required>
+<label class="m"><input type="checkbox" id="w1" checked><span>Avisar mesmo com a janela fechada (o aplicativo abre junto com o Windows, perto do relógio)</span></label>
+<button class="go">Entrar na casa</button> <button type="button" class="volta">Voltar</button></form></section></div>
+<div id="criar" hidden>
+<section id="rapido" hidden><h2>Atualizar com a chave guardada</h2><p>Este computador lembra a sua chave. É só um clique.</p><button class="go" id="agora">Atualizar agora</button> <button class="volta">Voltar</button></section>
+<p id="falta" hidden><b>A versão nova já está neste computador.</b> Falta só a chave da Cloudflare, para levar a novidade aos celulares e ao outro computador. Marque “Lembrar a chave” e as próximas atualizações serão um clique só.</p>
+<section id="s1"><h2><span class="num">1. </span>Crie sua conta na Cloudflare</h2><p>É gratuita. Depois, confirme o e-mail que eles enviam. Se já tem conta, só entre nela.</p><button data-l="conta">Criar conta</button></section>
+<section><h2><span class="num">2. </span>Crie a chave de acesso</h2><p>A página abre já preenchida. Clique em <b>Continue to summary</b>, depois em <b>Create Token</b>, e copie a chave que aparece.</p><button data-l="chave">Criar chave</button><p class="soft">A chave só permite mexer nos programas (Workers) da sua conta.</p></section>
+<section><h2><span class="num">3. </span>Cole a chave aqui</h2><form id="f"><input id="chave" type="password" autocomplete="off" spellcheck="false" aria-label="Chave de acesso" required>
+<label class="m"><input type="checkbox" id="w2" checked><span>Avisar mesmo com a janela fechada (o aplicativo abre junto com o Windows, perto do relógio)</span></label>
+<label class="m" id="l-guardar"><input type="checkbox" id="guardar"><span>Lembrar a chave neste computador, para as próximas atualizações serem um clique só (fica protegida pelo Windows)</span></label>
+<label class="m" id="l-trocar" hidden><input type="checkbox" id="trocar"><span>Trocar o link de convite (os outros aparelhos vão precisar entrar de novo)</span></label>
+<button class="go">Colocar na internet</button> <button type="button" class="volta">Voltar</button></form><p class="soft">Se você não marcar para lembrar, ela é usada só agora e não fica gravada. Não envie a chave para ninguém, nem em conversa.</p></section>
+</div>
+<p style="margin-top:24px"><button id="abrir" hidden>Tentar abrir</button></p>
+<div id="andando" hidden style="text-align:center"><div id="roda"></div><p id="texto" role="status"></p></div>
+<div id="pronto" hidden style="text-align:center"><h2>Tudo pronto</h2><p>O aplicativo abriu em outra janela. Pode fechar esta.</p><p>O ícone da casinha fica perto do relógio e avisa quando a outra pessoa concluir uma tarefa. Se ele não aparecer, clique na setinha ^.</p></div>
+</main><script src="/configurar.js"></script></body></html>

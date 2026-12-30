@@ -1,0 +1,13 @@
+{
+ "versao": "2.7",
+ "programa": "2.7",
+ "minimo": "2.7",
+ "servidor": 8,
+ "arquivo": "nossa-casa-2.7.zip",
+ "tamanho": 472235,
+ "sha256": "11400863ec15689f3d1bc83e6cb29e37cde40ee473c303a5246849aa36740d22",
+ "novidades": [
+  "O app agora se atualiza pela internet, sem baixar outro instalador.",
+  "Se uma versão nova falhar neste computador, ele volta sozinho para a anterior."
+ ]
+}
