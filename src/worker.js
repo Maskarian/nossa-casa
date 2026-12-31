@@ -198,6 +198,7 @@ export class Casa {
       }
       return json({});
     }
+    if (u.pathname === "/api/beber") return this.beber(d);
     if (u.pathname === "/api/teste") {
       const l = this.sql.exec("SELECT * FROM subs WHERE dev = ?", String(d.dev)).toArray();
       const r = await Promise.all(l.map(s => this.empurrar(s, {titulo: "Nossa casa", texto: "Os avisos estão funcionando neste aparelho.", tag: "teste", url: "/"})));
@@ -288,6 +289,22 @@ export class Casa {
       if (depois.who !== antes.who && depois.who !== "ab" && !depois.done && !(antes.lastDone > (depois.lastDone || 0))) return {...base, verbo: doOutro ? "passou para você" : "ficou com uma tarefa", texto};
     }
     if (tipo === "plants" && antes && depois.last > antes.last) return {tag: path, url: "/#plantas", verbo: "regou", texto: `${depois.name}. Próxima rega: ${curta(somaDias(depois.last, depois.every))}${depois.time ? " às " + depois.time : ""}`};
+  }
+  // um chama o outro para beber água agora. Não vai para a fila: sem internet, o convite perderia a hora
+  async beber(d) {
+    const de = d.who;
+    if (de !== "a" && de !== "b") return json({erro: "Diga quem usa este aparelho."}, 400);
+    const para = de === "a" ? "b" : "a", agora = Date.now(), falta = 6e4 - (agora - Number(this.kv("bebeu-" + de) || 0));
+    if (falta > 0) return json({espere: Math.ceil(falta / 1000)}, 429);
+    const x = Object.entries(this.docs()).find(([p, y]) => p.startsWith("saude/") && y.tipo === "agua" && y.who === para)?.[1];
+    const aviso = {tipo: "lembrete", para, certo: true, t: agora, tag: "beba", url: "/#saude-agua", titulo: `${this.nome(de)} chamou: beba água agora!`,
+      texto: x ? `${x.dia === diaDe(agora) ? x.n || 0 : 0} de ${x.meta} copos hoje.` : "Que tal um copo agora?"};
+    this.kv("bebeu-" + de, agora);
+    this.registrar([aviso], String(d.dev || "").slice(0, 80), de);
+    this.chamar();
+    const subs = this.sql.exec("SELECT * FROM subs WHERE who = ?", para).toArray(), r = await Promise.all(subs.map(s => this.empurrar(s, aviso)));
+    if (subs.length && !r.some(Boolean)) this.kv("bebeu-" + de, 0);  // não saiu: pode tentar de novo já
+    return json({aparelhos: subs.length, chegou: r.filter(Boolean).length});
   }
   chamar() { const v = String(this.kv("v") || 0); for (const w of this.ctx.getWebSockets()) try { w.send(v); } catch {} }
   // os programas de computador buscam os avisos aqui, inclusive os que saíram enquanto estavam desligados

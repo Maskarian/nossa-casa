@@ -1,11 +1,8 @@
 {
-  "versao": "3.0",
-  "servidor": 11,
+  "versao": "3.1",
+  "servidor": 12,
   "minimo": "2.7",
   "novidades": [
-    "Nova aba Saúde, com os botões Exercícios, Remédios e Água, e vocês dois separados.",
-    "Os avisos chegam na hora do remédio, do exercício e da água. Se o remédio não for marcado, o aviso repete uma vez depois de 15 minutos.",
-    "No topo de Exercícios fica a parte Juntos. Todo exercício mostra os dias feitos, as semanas seguidas e a evolução até a meta.",
-    "Vocês podem colocar remédio e água para si, para o outro ou para os dois."
+    "Em Saúde, Água, o botão Beba agora manda um aviso na hora para o outro beber um copo."
   ]
 }

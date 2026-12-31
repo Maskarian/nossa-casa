@@ -1,15 +1,12 @@
 {
- "versao": "3.0",
+ "versao": "3.1",
  "programa": "2.7",
  "minimo": "2.7",
- "servidor": 11,
- "arquivo": "nossa-casa-3.0.zip",
- "tamanho": 492481,
- "sha256": "e259128b4bb9160dafeb2b144ca4326e37348d1209c969383e196b955b110cf7",
+ "servidor": 12,
+ "arquivo": "nossa-casa-3.1.zip",
+ "tamanho": 493224,
+ "sha256": "eb2e0fd2b8a768fc1553fcb241b1e108b287922df02c85fd7b752d9e1f3df0c9",
  "novidades": [
-  "Nova aba Saúde, com os botões Exercícios, Remédios e Água, e vocês dois separados.",
-  "Os avisos chegam na hora do remédio, do exercício e da água. Se o remédio não for marcado, o aviso repete uma vez depois de 15 minutos.",
-  "No topo de Exercícios fica a parte Juntos. Todo exercício mostra os dias feitos, as semanas seguidas e a evolução até a meta.",
-  "Vocês podem colocar remédio e água para si, para o outro ou para os dois."
+  "Em Saúde, Água, o botão Beba agora manda um aviso na hora para o outro beber um copo."
  ]
 }
