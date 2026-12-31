@@ -13,7 +13,7 @@ Publicar em `main` atualiza o app na casa deles. Confirme com o dono antes, se e
 
 ## Atualização direta, sem o computador
 
-Se o dono ligou o repositório ao Worker `nossa-casa` no painel da Cloudflare (Settings, Builds), cada envio para `main` publica `internet/worker.js` com o `wrangler.jsonc`, e os celulares recebem sem passar pelo computador. O `publicar.py` gera esse arquivo: sempre inclua `internet/` no commit. O segredo `CODIGO` fica guardado na conta e é herdado; nunca o coloque no repositório. As migrações (`v1`) já foram aplicadas: não mude a marca. Teste antes de enviar, porque aqui não há volta automática à versão anterior.
+O dono ligou o repositório em 31/12/2026. Para ver se a publicação saiu, consulte os check-runs do commit no GitHub (app `cloudflare-workers-and-pages`). Com o repositório ligado ao Worker `nossa-casa` no painel da Cloudflare (Settings, Builds), cada envio para `main` publica `internet/worker.js` com o `wrangler.jsonc`, e os celulares recebem sem passar pelo computador. O `publicar.py` gera esse arquivo: sempre inclua `internet/` no commit. O segredo `CODIGO` fica guardado na conta e é herdado; nunca o coloque no repositório. As migrações (`v1`) já foram aplicadas: não mude a marca. Teste antes de enviar, porque aqui não há volta automática à versão anterior.
 
 ## O que não muda pela internet
 
