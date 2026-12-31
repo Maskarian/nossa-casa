@@ -23,6 +23,8 @@ subprocess.run([sys.executable, "build.py"], cwd=AQUI, check=True)
 shutil.copy(AQUI / "out/worker.js", AQUI / "out/worker.mjs")
 subprocess.run(["node", "--check", "out/worker.mjs"], cwd=AQUI, check=True)
 (AQUI / "out/worker.mjs").unlink()
+(AQUI / "internet").mkdir(exist_ok=True)  # é daqui que a Cloudflare atualiza sozinha (wrangler.jsonc)
+shutil.copy(AQUI / "out/worker.js", AQUI / "internet/worker.js")
 for n in ("main.py", "casa.py", "atualizar.py", "fio.py", "bandeja.py", "cofre.py", "configurar.html", "configurar.js", "lembrete.wav", "versao.json", "out/worker.js"):
     if n.endswith(".py"):
         compile((AQUI / n).read_text(encoding="utf-8"), n, "exec")

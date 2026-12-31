@@ -1,0 +1,16 @@
+{
+  // A Cloudflare do dono acompanha o ramo main e publica internet/worker.js, que o publicar.py gera.
+  "name": "nossa-casa",
+  "main": "internet/worker.js",
+  "compatibility_date": "2025-06-01",
+  "no_bundle": true,
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "send_metrics": false,
+  // o código de acesso já está guardado na conta: sem ele, a publicação para em vez de trancar a casa
+  "secrets": { "required": ["CODIGO"] },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "CASA", "class_name": "Casa" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Casa"] }]
+}

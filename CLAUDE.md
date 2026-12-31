@@ -11,6 +11,10 @@ O dono fala português e não é da área técnica. Responda em português simpl
 
 Publicar em `main` atualiza o app na casa deles. Confirme com o dono antes, se ele não tiver pedido.
 
+## Atualização direta, sem o computador
+
+Se o dono ligou o repositório ao Worker `nossa-casa` no painel da Cloudflare (Settings, Builds), cada envio para `main` publica `internet/worker.js` com o `wrangler.jsonc`, e os celulares recebem sem passar pelo computador. O `publicar.py` gera esse arquivo: sempre inclua `internet/` no commit. O segredo `CODIGO` fica guardado na conta e é herdado; nunca o coloque no repositório. As migrações (`v1`) já foram aplicadas: não mude a marca. Teste antes de enviar, porque aqui não há volta automática à versão anterior.
+
 ## O que não muda pela internet
 
 `main.py` (escolhe a versão e volta para a anterior se a nova falhar), `inst/inst.nsi` e `inst/python` só chegam com um instalador novo: `python3 publicar.py --instalador` (precisa do `makensis`) e `minimo` em `versao.json`. Evite: a ideia é não precisar de outro instalador. O Python do instalador é 3.12 com a biblioteca padrão quase inteira, mas sem estes módulos compilados: `_asyncio`, `_bz2`, `_decimal`, `_lzma`, `_multiprocessing`, `_elementtree`, `pyexpat`, `winsound`.
