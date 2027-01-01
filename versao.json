@@ -1,8 +1,9 @@
 {
-  "versao": "3.1",
-  "servidor": 12,
+  "versao": "3.2",
+  "servidor": 13,
   "minimo": "2.7",
   "novidades": [
-    "Em Saúde, Água, o botão Beba agora manda um aviso na hora para o outro beber um copo."
+    "Lista de compras no menu da plantinha, a mesma para vocês dois.",
+    "Escreva vários itens de uma vez, separados por vírgula. O app organiza pelas partes do mercado e guarda o que já foi comprado para comprar de novo."
   ]
 }

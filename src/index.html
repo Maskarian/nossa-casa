@@ -168,6 +168,14 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 6px;font-wei
 <div id="s-tudo"></div>
 </main>
 
+<main id="compras" class="w" hidden>
+<style>#compras{padding-bottom:48px}#m-form{display:flex;gap:8px;margin-top:20px}#m-form input{flex:1;min-width:0}#m-dica{font-size:15px;margin-top:8px}#m-lista{columns:2;column-gap:36px;margin-top:22px}#m-lista section{break-inside:avoid}#m-lista h3,#m-ok h3,#m-velhos h3{font-size:19px}#m-lista .list{margin:4px 0 22px}#m-lista .empty{column-span:all}.kt{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}#m-velhos .ideas{margin-bottom:0}.capa .bolsa{width:112px;height:112px;flex:none}@media(max-width:700px){#m-lista{columns:1}#compras .capa{padding-bottom:18px}.capa .bolsa{width:84px;height:84px}}</style>
+<div class="capa"><svg class="bolsa" viewBox="0 0 120 120" aria-hidden="true"><path d="M52 52C40 44 34 26 42 8 56 16 62 36 52 52Z" fill="#6d9457"/><path d="M58 52C52 34 60 14 76 6 84 24 76 44 58 52Z" fill="#5c7f4b"/><path d="M78 54C80 34 90 20 98 14L104 20C100 32 92 46 88 56Z" fill="#dba55c"/><path d="M91 26 97 31M86 36 93 41" stroke="#b9823c" stroke-width="2.5" stroke-linecap="round"/><circle cx="36" cy="50" r="15" fill="#c4553f"/><path d="M36 37C36 32 38 29 41 28" stroke="#5a4130" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 50H104L98 110Q97.5 115 92 115H28Q22.5 115 22 110Z" fill="#b98a5a"/><path d="M16 50H104L103 59H17Z" fill="#a37548"/><path d="M44 74 56 86 78 66" stroke="#fff8ea" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>Lista de compras</h2><p id="m-sub"></p></div></div>
+<form id="m-form"><input id="m-novo" maxlength="400" autocomplete="off" enterkeyhint="done" aria-label="Novo item" placeholder="Leite, 2 kg de arroz, pão"><button class="go">Adicionar</button></form>
+<p class="soft" id="m-dica">Separe por vírgula para colocar vários de uma vez.</p>
+<div id="m-lista"></div><div id="m-ok"></div><div id="m-velhos"></div>
+</main>
+
 <main id="individual" class="w" hidden>
 <style>#individual .top svg{width:72px;height:72px;flex:none}#individual .volta{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);margin-top:12px}#i-lista{padding-bottom:40px}#i-lista h3{margin-top:28px}
 #lemb{position:fixed;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:14px;box-shadow:0 14px 34px #0004;padding:16px 16px 12px 18px;animation:sobe .3s ease-out}@keyframes sobe{from{opacity:0;transform:translate(-50%,20px)}}
@@ -231,6 +239,9 @@ dialog form{display:grid;gap:16px}dialog label{display:grid;gap:4px;font-weight:
 <label>Repetir<select id="k-rep"><option value="0">Não repete</option><option value="1">Todo dia</option><option value="2">A cada 2 dias</option><option value="7">Toda semana</option><option value="15">A cada 15 dias</option><option value="30">A cada 30 dias</option></select></label>
 <fieldset id="l-ksem"><legend>Em quais dias</legend><div class="ds" id="k-sem"></div></fieldset>
 <label><span id="k-duel">A partir de</span><input id="k-due" type="date"></label><p class="erro" id="k-dica" role="alert"></p>
+<div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
+<dialog id="dm" aria-labelledby="dmt"><form id="fm"><h3 id="dmt">Editar item</h3>
+<label>Item<input id="m-title" required maxlength="80"></label><label>Quantidade<input id="m-qtd" maxlength="30" placeholder="2 kg, 3 caixas"></label><label>Parte do mercado<select id="m-setor"></select></label>
 <div class="act"><button type="button" class="del">Apagar</button><button type="button" class="x">Cancelar</button><button class="go">Salvar</button></div></form></dialog>
 <dialog id="ds" aria-labelledby="dst"><form id="fs" novalidate><h3 id="dst"></h3>
 <label>Para quem<select id="s-who"></select></label>

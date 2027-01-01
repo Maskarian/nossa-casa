@@ -3,6 +3,7 @@ A='app/'; V=json.load(open('versao.json',encoding='utf-8'))
 def rep(s,a,b):
     assert s.count(a)==1,(s.count(a),a[:70]); return s.replace(a,b)
 h=rep(open('src/index.html',encoding='utf-8').read(),'__VERSAO__',V['versao']); js=open('src/app.js',encoding='utf-8').read()
+ids=re.findall(r'\sid="([^"]+)"',h); assert len(ids)==len(set(ids)),('id repetido na tela',sorted({i for i in ids if ids.count(i)>1}))
 sw=open('src/sw.js',encoding='utf-8').read()
 qr=open('node_modules/qrcode-generator/dist/qrcode.js',encoding='utf-8').read()
 man=json.dumps({"name":"Nossa casa","short_name":"Nossa casa","description":"Tarefas da casa e plantas","lang":"pt-BR","id":"/","start_url":"/","scope":"/","display":"standalone","background_color":"#c3c9ae","theme_color":"#c3c9ae","icons":[{"src":"/icone.png","sizes":"512x512","type":"image/png"},{"src":"/icone-cheio.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False)

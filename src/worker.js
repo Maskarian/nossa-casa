@@ -45,6 +45,8 @@ const CAMPOS = {
   tasks: {title: curto(120), room: comodo, who: s => s === "ab" || s === "a" || s === "b", due: s => s === "" || data(s), time: hora, rep: num, sem: s => /^[0-6]{0,7}$/.test(s), rev: b => typeof b === "boolean", done: d => typeof d === "boolean", doneBy: quem, lastDone: num, created: num},
   plants: {name: curto(80), room: comodo, every: n => num(n) && n >= 1, last: data, time: hora, note: curto(160), by: quem, regou: num},
   events: {title: curto(120), date: data, time: hora, who: s => s === "ab" || s === "a" || s === "b", lem: n => Number.isInteger(n) && n >= -1 && n <= 20160, rep: s => ["", "semana", "mes", "ano"].includes(s), note: curto(300), created: num, by: quem},
+  // lista de compras. "fora": já comprado e tirado da lista, fica só como sugestão para comprar de novo
+  compras: {title: curto(80), qtd: curto(30), setor: s => ["feira", "carnes", "padaria", "frios", "mercearia", "bebidas", "limpeza", "higiene", "outros"].includes(s), done: b => typeof b === "boolean", doneT: num, fora: b => typeof b === "boolean", by: quem, created: num},
   // desejos do casal, sem data; e os cuidados pessoais, que só chegam aos aparelhos do dono
   desejos: {title: curto(80), tipo: s => s === "juntos" || s === "faz", faz: s => s === "" || quem(s), note: curto(160), disc: b => typeof b === "boolean", by: quem, created: num, resp: s => ["", "sim", "depois"].includes(s), done: b => typeof b === "boolean", doneT: num},
   cuidados: {title: curto(80), dono: quem, rep: num, sem: s => /^[0-6]{0,7}$/.test(s), due: s => s === "" || data(s), done: b => typeof b === "boolean", lastDone: num, created: num},
@@ -120,6 +122,7 @@ function avisoSaude(x, p, {t, l}) {
     : {titulo: x.tipo === "exercicio" ? "Hora do exercício" : o.e ? "Já tomou o remédio?" : "Hora do remédio", texto: x.title + (x.note ? ": " + x.note : "") + (o.e ? `. Era às ${o.h}. Se já tomou, marque na aba Saúde.` : "")})}));
 }
 function proximo(tipo, x, depois) {  // próximo lembrete estritamente depois do instante dado
+  if (tipo === "compras") return null;
   if (tipo === "saude") return proximaSaude(x, depois);
   if (tipo === "tasks") {
     if (x.done || !x.due || !x.time) return null;
@@ -216,7 +219,7 @@ export class Casa {
     const tocar = ops.length ? [...this.lembrar(Date.now()), ...this.resumoDoDia(Date.now())] : [];  // o que já venceu toca antes de a agenda mudar
     this.ctx.storage.transactionSync(() => {
       for (const o of ops) {
-        const m = /^(tasks|plants|events|desejos|cuidados|saude|config)\/([\w-]{1,60})$/.exec(o?.path || "");
+        const m = /^(tasks|plants|events|desejos|cuidados|saude|compras|config)\/([\w-]{1,60})$/.exec(o?.path || "");
         if (!m || typeof o.id !== "string" || o.id.length > 80 || (m[1] === "config" && m[2] !== "casa")) continue;
         if (this.sql.exec("SELECT 1 FROM ops WHERE id = ?", o.id).toArray().length) continue;  // já recebida antes
         this.sql.exec("INSERT INTO ops VALUES (?, ?)", o.id, Date.now());
@@ -236,7 +239,7 @@ export class Casa {
           if (!(k in o.patch)) continue;
           if (o.patch[k] === null) delete depois[k]; else if (ok(o.patch[k])) depois[k] = o.patch[k];
         }
-        if (!(m[1] === "tasks" ? depois.title && depois.room : m[1] === "plants" ? depois.name && depois.last && depois.every : m[1] === "events" ? depois.title && depois.date : m[1] === "desejos" ? depois.title && depois.by && (depois.tipo !== "faz" || depois.faz) : m[1] === "cuidados" ? depois.title && depois.dono === autor : m[1] === "saude" ? depois.title && depois.who && depois.tipo && depois.ini && depois.horas && (depois.tipo !== "agua" || depois.meta) : true)) continue;
+        if (!(m[1] === "tasks" ? depois.title && depois.room : m[1] === "plants" ? depois.name && depois.last && depois.every : m[1] === "events" ? depois.title && depois.date : m[1] === "compras" ? depois.title && depois.setor : m[1] === "desejos" ? depois.title && depois.by && (depois.tipo !== "faz" || depois.faz) : m[1] === "cuidados" ? depois.title && depois.dono === autor : m[1] === "saude" ? depois.title && depois.who && depois.tipo && depois.ini && depois.horas && (depois.tipo !== "agua" || depois.meta) : true)) continue;
         if (m[1] === "plants" && antes && "regou" in o.patch) this.contarRega(antes, depois, quemFez);
         this.por(o.path, depois);
         mudou = true;
@@ -260,7 +263,7 @@ export class Casa {
   }
   nome(w) { return this.doc("config/casa")?.[w] || {a: "Guilherme", b: "Carol"}[w]; }
   avisoDe(tipo, antes, depois, path, quemFez) {
-    if (PESSOAL.test(tipo)) return;
+    if (PESSOAL.test(tipo) || tipo === "compras") return;
     if (tipo === "saude") {  // só avisa quando alguém coloca algo para o outro; marcar não gera aviso
       if (antes || !quemFez || depois.who === quemFez) return;
       const oq = {remedio: "um remédio", exercicio: "um exercício", agua: "avisos de água"}[depois.tipo];

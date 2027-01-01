@@ -27,7 +27,7 @@ with sync_playwright() as p:
     def lista(g,d):
         g.click('#g-hoje')
         while g.locator(f'[data-dia="{d}"]').count()==0: g.click('#g-prox')
-        g.click(f'[data-dia="{d}"]');g.wait_for_timeout(80);return g.inner_text('#g-lista').split('Próximos comp')[0]
+        g.click(f'[data-dia="{d}"]');g.wait_for_timeout(80);g.click('#de .x') if g.is_visible('#de') else 0;return g.inner_text('#g-lista').split('Próximos comp')[0]
     r=[('Guilherme' if 'Guilherme' in x else 'Carol' if 'Carol' in x else '?') for x in(lista(a,ter+D.timedelta(7*i)) for i in range(8))];print('próximas terças:',r);assert r==['Guilherme','Carol']*4
     assert 'fogão' not in lista(a,ter+D.timedelta(8));foto(a,'k2')
     # 3. adição rápida com o botão de dia, no celular

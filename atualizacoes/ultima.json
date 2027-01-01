@@ -1,12 +1,13 @@
 {
- "versao": "3.1",
+ "versao": "3.2",
  "programa": "2.7",
  "minimo": "2.7",
- "servidor": 12,
- "arquivo": "nossa-casa-3.1.zip",
- "tamanho": 493224,
- "sha256": "eb2e0fd2b8a768fc1553fcb241b1e108b287922df02c85fd7b752d9e1f3df0c9",
+ "servidor": 13,
+ "arquivo": "nossa-casa-3.2.zip",
+ "tamanho": 497404,
+ "sha256": "d62f8559e852729c8663291386c877112eb0b32571c4a9f85d589767a55548a5",
  "novidades": [
-  "Em Saúde, Água, o botão Beba agora manda um aviso na hora para o outro beber um copo."
+  "Lista de compras no menu da plantinha, a mesma para vocês dois.",
+  "Escreva vários itens de uma vez, separados por vírgula. O app organiza pelas partes do mercado e guarda o que já foi comprado para comprar de novo."
  ]
 }
